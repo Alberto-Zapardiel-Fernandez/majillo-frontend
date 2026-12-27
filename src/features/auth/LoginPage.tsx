@@ -1,0 +1,52 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { login } from '../../lib/api/auth'
+
+export function LoginPage() {
+  const navigate = useNavigate()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError(null)
+    setSubmitting(true)
+
+    try {
+      await login(email, password)
+      navigate('/admin')
+    } catch {
+      setError('No hemos podido iniciar sesión. Revisa tus datos e inténtalo de nuevo.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <main className="auth-page">
+      <section className="auth-card">
+        <Link className="brand" to="/">majillo</Link>
+        <span className="eyebrow">Área privada</span>
+        <h1>Entrar al panel</h1>
+        <p className="muted">Gestiona Majillo desde cualquier dispositivo.</p>
+        <form onSubmit={handleSubmit}>
+          <div className="field">
+            <label htmlFor="email">Email</label>
+            <input id="email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
+          </div>
+          <div className="field">
+            <label htmlFor="password">Contraseña</label>
+            <input id="password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+          </div>
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <button className="button" type="submit" disabled={submitting}>
+            {submitting ? 'Entrando...' : 'Entrar'}
+          </button>
+        </form>
+      </section>
+    </main>
+  )
+}
