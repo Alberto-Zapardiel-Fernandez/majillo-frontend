@@ -343,16 +343,20 @@ h2 {
   justify-content: end;
 }
 
-.footer-links a {
+.footer-links a,
+.footer-cookie-link {
+  background: transparent;
   border: 1px solid transparent;
   border-radius: 8px;
   color: var(--muted);
+  cursor: pointer;
   font-size: 0.88rem;
   padding: 7px 9px;
   transition: background-color 280ms ease, border-color 280ms ease, color 280ms ease;
 }
 
-.footer-links a:hover {
+.footer-links a:hover,
+.footer-cookie-link:hover {
   background: color-mix(in srgb, var(--brand) 12%, transparent);
   border-color: color-mix(in srgb, var(--brand) 55%, var(--line));
   color: var(--ink);
@@ -365,6 +369,11 @@ h2 {
 .public-footer small {
   display: block;
   font-size: 0.78rem;
+}
+
+.footer-cookie-link {
+  font-size: 0.78rem;
+  padding: 0;
 }
 
 .about-page,
@@ -519,6 +528,85 @@ h2 {
   color: var(--muted);
   line-height: 1.75;
   margin: 0;
+}
+
+.cookie-consent {
+  align-items: flex-end;
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  bottom: 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  gap: 28px;
+  left: 20px;
+  max-width: 980px;
+  padding: 22px 24px;
+  position: fixed;
+  right: 20px;
+  z-index: 10;
+}
+
+.cookie-consent-content {
+  flex: 1;
+}
+
+.cookie-consent h2 {
+  font-size: 1.2rem;
+  margin: 8px 0;
+}
+
+.cookie-consent p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.cookie-policy-link {
+  color: var(--cyan);
+  display: inline-block;
+  font-size: 0.86rem;
+  font-weight: 700;
+  margin-top: 10px;
+}
+
+.cookie-actions,
+.cookie-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cookie-actions {
+  justify-content: flex-end;
+}
+
+.cookie-settings {
+  flex-basis: 100%;
+  order: 3;
+}
+
+.cookie-settings label {
+  align-items: flex-start;
+  display: flex;
+  gap: 8px;
+  min-width: 220px;
+}
+
+.cookie-settings input {
+  accent-color: var(--brand);
+  margin-top: 3px;
+}
+
+.cookie-settings span {
+  display: grid;
+  gap: 4px;
+}
+
+.cookie-settings small {
+  color: var(--muted);
+  line-height: 1.4;
 }
 
 .auth-shell {
@@ -771,6 +859,24 @@ h2 {
 
   .admin-main {
     padding: 30px 20px;
+  }
+
+  .cookie-consent {
+    align-items: stretch;
+    bottom: 12px;
+    flex-direction: column;
+    gap: 16px;
+    left: 12px;
+    padding: 18px;
+    right: 12px;
+  }
+
+  .cookie-actions {
+    justify-content: stretch;
+  }
+
+  .cookie-actions .button {
+    flex: 1;
   }
 }
 

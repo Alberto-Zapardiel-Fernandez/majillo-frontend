@@ -5,7 +5,7 @@ const documents = {
     label: 'Información legal',
     title: 'Aviso legal',
     sections: [
-      ['Titularidad', 'Esta web pertenece a Majillo. Los datos identificativos completos del titular, domicilio y número de identificación fiscal se incorporarán antes del inicio de la actividad comercial.'],
+      ['Titularidad', 'El titular actual y los datos identificativos, domicilio y número de identificación fiscal deberán completarse en la versión publicada antes del inicio de la actividad comercial.'],
       ['Objeto', 'Este sitio presenta la marca Majillo, sus proyectos y la información disponible sobre sus productos y servicios. El acceso y uso de la web implica la aceptación de estas condiciones.'],
       ['Responsabilidad', 'Majillo trabaja para mantener la información actualizada, aunque puede contener cambios, errores o interrupciones puntuales. El uso de los contenidos se realiza bajo la responsabilidad de cada visitante.'],
     ],
@@ -24,7 +24,7 @@ const documents = {
     title: 'Política de cookies',
     sections: [
       ['Qué son', 'Las cookies son pequeños archivos que ayudan a recordar preferencias y a que una web funcione correctamente.'],
-      ['Cookies actuales', 'En esta primera versión utilizamos almacenamiento local del navegador para recordar la preferencia de tema y, cuando accedes al área privada, mantener la sesión de la aplicación.'],
+      ['Cookies actuales', 'En esta primera versión utilizamos almacenamiento local del navegador para recordar la preferencia de tema, guardar el consentimiento de cookies y, cuando accedes al área privada, mantener la sesión de la aplicación.'],
       ['Control', 'Puedes borrar o bloquear estos datos desde la configuración de tu navegador. Si incorporamos cookies analíticas, publicitarias o de terceros, actualizaremos esta política y solicitaremos el consentimiento necesario.'],
     ],
   },

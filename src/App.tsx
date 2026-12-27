@@ -6,6 +6,7 @@ import { LoginPage } from './features/auth/LoginPage'
 import { HomePage } from './features/public/HomePage'
 import { AboutPage } from './features/public/AboutPage'
 import { LegalPage } from './features/public/LegalPage'
+import { CookieConsent } from './components/privacy/CookieConsent'
 import './App.css'
 
 function App() {
@@ -31,6 +32,7 @@ function App() {
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <CookieConsent />
     </BrowserRouter>
   )
 }

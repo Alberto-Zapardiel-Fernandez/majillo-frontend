@@ -18,6 +18,13 @@ export function PublicFooter({ id }: { id?: string }) {
             <Link to="/legal/condiciones">Condiciones</Link>
           </nav>
           <small>© {currentYear} Majillo. Todos los derechos reservados.</small>
+          <button
+            className="footer-cookie-link"
+            type="button"
+            onClick={() => window.dispatchEvent(new Event('majillo:cookie-settings'))}
+          >
+            Preferencias de cookies
+          </button>
         </div>
       </div>
     </footer>
