@@ -66,7 +66,7 @@ input {
 a {
   color: inherit;
   text-decoration: none;
-  transition: color 260ms ease, background-color 260ms ease, border-color 260ms ease;
+  transition: color 280ms ease, background-color 280ms ease, border-color 280ms ease;
 }
 
 .site-shell {
@@ -87,6 +87,7 @@ a {
 .public-header {
   background: var(--paper);
   border-bottom: 1px solid var(--line);
+  transition: background-color 280ms ease, border-color 280ms ease;
 }
 
 .brand {
@@ -119,6 +120,11 @@ a {
   color: var(--brand-contrast);
 }
 
+.public-nav .button:hover,
+.admin-nav .button:hover {
+  color: var(--brand-contrast);
+}
+
 .theme-toggle {
   align-items: center;
   background: transparent;
@@ -131,6 +137,7 @@ a {
   height: 38px;
   justify-content: center;
   padding: 0;
+  transition: background-color 280ms ease, border-color 280ms ease, color 280ms ease;
   width: 38px;
 }
 
@@ -148,7 +155,7 @@ a {
   display: inline-block;
   font-weight: 700;
   padding: 12px 20px;
-  transition: background-color 180ms ease, box-shadow 220ms ease, transform 220ms ease;
+  transition: background-color 280ms ease, color 280ms ease, box-shadow 280ms ease, transform 280ms ease;
 }
 
 .button:hover {
@@ -284,7 +291,7 @@ h2 {
   border: 1px solid var(--line);
   border-radius: 22px;
   padding: 24px;
-  transition: background-color 280ms ease, border-color 280ms ease, transform 260ms ease;
+  transition: background-color 280ms ease, border-color 280ms ease, color 280ms ease, transform 280ms ease;
 }
 
 .feature-card:hover,
@@ -386,6 +393,7 @@ h2 {
 .admin-header {
   border-bottom: 1px solid var(--line);
   max-width: none;
+  transition: background-color 280ms ease, border-color 280ms ease;
 }
 
 .admin-main {
