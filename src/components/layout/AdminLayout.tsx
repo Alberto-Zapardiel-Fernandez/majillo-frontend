@@ -1,6 +1,7 @@
 import { Link, Navigate, Outlet, useNavigate } from 'react-router-dom'
 import { clearAccessToken, hasAccessToken } from '../../lib/auth/session'
 import { ThemeToggle } from '../theme/ThemeToggle'
+import { PublicFooter } from './PublicFooter'
 
 export function AdminLayout() {
   const navigate = useNavigate()
@@ -29,6 +30,7 @@ export function AdminLayout() {
       <main className="admin-main">
         <Outlet />
       </main>
+      <PublicFooter />
     </div>
   )
 }
