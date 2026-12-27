@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-const currentYear = new Date().getFullYear()
+const currentYear = 2027
 
 export function PublicFooter({ id }: { id?: string }) {
   return (

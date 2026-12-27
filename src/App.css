@@ -187,8 +187,8 @@ a {
   grid-template-columns: 1.1fr 0.9fr;
   margin: 0 auto;
   max-width: 1180px;
-  min-height: 540px;
-  padding: 42px 28px 58px;
+  min-height: 470px;
+  padding: 36px 28px 42px;
   position: relative;
 }
 
@@ -283,7 +283,7 @@ h2 {
   grid-template-columns: repeat(3, 1fr);
   margin: 0 auto;
   max-width: 1180px;
-  padding: 28px;
+  padding: 18px 28px;
 }
 
 .feature-card,
@@ -307,10 +307,15 @@ h2 {
   line-height: 1.6;
 }
 
+.feature-card .eyebrow {
+  display: block;
+  margin-bottom: 10px;
+}
+
 .public-footer {
   border-top: 1px solid var(--line);
   color: var(--muted);
-  margin: 60px auto 0;
+  margin: 40px auto 0;
   max-width: 1180px;
   padding: 28px;
   transition: border-color 280ms ease, color 280ms ease;
@@ -318,7 +323,7 @@ h2 {
 }
 
 .footer-main {
-  align-items: flex-start;
+  align-items: center;
   display: flex;
   gap: 32px;
   justify-content: space-between;
@@ -466,7 +471,9 @@ h2 {
 }
 
 .legal-back {
+  display: flex;
   margin-bottom: 64px;
+  width: max-content;
 }
 
 .legal-page h1 {
