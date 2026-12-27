@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   createProduct,
@@ -57,6 +57,9 @@ export function ProductsPage() {
   const [selectedImage, setSelectedImage] = useState<File | null>(null)
   const [importFile, setImportFile] = useState<File | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const editorRef = useRef<HTMLDetailsElement>(null)
+  const managementRef = useRef<HTMLDetailsElement>(null)
+  const nameInputRef = useRef<HTMLInputElement>(null)
 
   async function load() {
     try {
@@ -130,7 +133,12 @@ export function ProductsPage() {
       minimumStock: product.minimumStock,
       notes: product.notes ?? '',
     })
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (editorRef.current) editorRef.current.open = true
+    if (managementRef.current) managementRef.current.open = false
+    requestAnimationFrame(() => {
+      nameInputRef.current?.focus()
+      editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
   }
 
   function resetForm() {
@@ -201,14 +209,14 @@ export function ProductsPage() {
       <p className="muted">Administra fichas, precios, clasificación, imágenes y disponibilidad.</p>
       {error && <p className="form-error" role="alert">{error}</p>}
 
-      <details className="dashboard-panel product-editor">
+      <details ref={editorRef} className="dashboard-panel product-editor">
         <summary className="panel-summary">{editingId ? 'Modificar producto' : 'Dar de alta un producto'}</summary>
         <div className="panel-heading">
           <div><span className="eyebrow">{editingId ? 'Edición' : 'Alta'}</span><h2>{editingId ? 'Modificar producto' : 'Nuevo producto'}</h2></div>
           {editingId && <button className="button secondary" type="button" onClick={resetForm}>Cancelar edición</button>}
         </div>
         <form onSubmit={handleSubmit} className="form-grid">
-          <div className="field"><label htmlFor="product-name">Nombre *</label><input id="product-name" required value={form.name} onChange={(event) => setField('name', event.target.value)} /></div>
+          <div className="field"><label htmlFor="product-name">Nombre *</label><input ref={nameInputRef} id="product-name" required value={form.name} onChange={(event) => setField('name', event.target.value)} /></div>
           <div className="field"><label htmlFor="product-reference">Referencia interna</label><input id="product-reference" value={form.reference} onChange={(event) => setField('reference', event.target.value)} /></div>
           <div className="field"><label htmlFor="product-category">Tipo de prenda / categoría</label><select id="product-category" value={form.categoryId ?? ''} onChange={(event) => setField('categoryId', event.target.value || undefined)}><option value="">Sin categoría</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
           <div className="field"><label htmlFor="product-brand">Marca / empresa</label><select id="product-brand" value={form.brandId ?? ''} onChange={(event) => setField('brandId', event.target.value || undefined)}><option value="">Sin marca</option>{brands.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
@@ -225,17 +233,21 @@ export function ProductsPage() {
         </form>
       </details>
 
-      <details className="dashboard-panel product-management">
+      <details ref={managementRef} className="dashboard-panel product-management">
         <summary className="panel-summary">Buscar y filtrar productos</summary>
         <div className="panel-heading"><div><span className="eyebrow">Consulta y filtros</span><h2>{filteredProducts.length} de {products.length} productos</h2></div></div>
-        <div className="filters-grid">
-          <div className="field"><label htmlFor="product-search">Buscar</label><input id="product-search" placeholder="Nombre o referencia" value={query} onChange={(event) => setQuery(event.target.value)} /></div>
+        <form className="filters-grid" onSubmit={(event) => { event.preventDefault(); setQuery(query.trim()) }}>
+          <div className="field product-search-field">
+            <label htmlFor="product-search">Buscar</label>
+            <input id="product-search" placeholder="Nombre o referencia" value={query} onChange={(event) => setQuery(event.target.value)} />
+          </div>
           <div className="field"><label htmlFor="filter-category">Categoría</label><select id="filter-category" value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}><option value="">Todas</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
           <div className="field"><label htmlFor="filter-brand">Marca</label><select id="filter-brand" value={brandFilter} onChange={(event) => setBrandFilter(event.target.value)}><option value="">Todas</option>{brands.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
           <div className="field"><label htmlFor="filter-status">Estado</label><select id="filter-status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="active">Activos</option><option value="inactive">Inactivos</option><option value="all">Todos</option></select></div>
           <div className="field"><label htmlFor="filter-min">Precio desde</label><input id="filter-min" type="number" min="0" step="0.01" value={minPrice} onChange={(event) => setMinPrice(event.target.value)} /></div>
           <div className="field"><label htmlFor="filter-max">Precio hasta</label><input id="filter-max" type="number" min="0" step="0.01" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} /></div>
-        </div>
+          <div className="filter-actions"><button className="button" type="submit">Buscar</button></div>
+        </form>
         {loading ? <p className="muted">Cargando productos...</p> : filteredProducts.length === 0 ? <p className="muted">No hay productos que coincidan con los filtros.</p> : (
           <div className="product-management-grid">{filteredProducts.map((product) => {
             const image = images[product.id]?.find((item) => item.primary) ?? images[product.id]?.[0]
