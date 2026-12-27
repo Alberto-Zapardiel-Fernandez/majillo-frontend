@@ -1,4 +1,5 @@
 import { Link, Outlet } from 'react-router-dom'
+import { ThemeToggle } from '../theme/ThemeToggle'
 
 export function PublicLayout() {
   return (
@@ -8,7 +9,8 @@ export function PublicLayout() {
         <nav className="public-nav" aria-label="Navegación principal">
           <a href="#propuesta">La propuesta</a>
           <a href="#contacto">Contacto</a>
-          <Link className="button" to="/admin/login">Acceso privado</Link>
+          <ThemeToggle />
+          <Link className="button" to="/admin/login">Iniciar sesión</Link>
         </nav>
       </header>
       <Outlet />

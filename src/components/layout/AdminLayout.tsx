@@ -1,5 +1,6 @@
 import { Link, Navigate, Outlet, useNavigate } from 'react-router-dom'
 import { clearAccessToken, hasAccessToken } from '../../lib/auth/session'
+import { ThemeToggle } from '../theme/ThemeToggle'
 
 export function AdminLayout() {
   const navigate = useNavigate()
@@ -21,6 +22,7 @@ export function AdminLayout() {
           <Link to="/admin">Resumen</Link>
           <Link to="/admin/catalog">Catálogo</Link>
           <Link to="/admin/stock">Stock</Link>
+          <ThemeToggle />
           <button className="button secondary" type="button" onClick={logout}>Salir</button>
         </nav>
       </header>

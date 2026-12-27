@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { login } from '../../lib/api/auth'
+import { ThemeToggle } from '../../components/theme/ThemeToggle'
 
 export function LoginPage() {
   const navigate = useNavigate()
@@ -29,9 +30,10 @@ export function LoginPage() {
     <main className="auth-page">
       <section className="auth-card">
         <Link className="brand" to="/">majillo</Link>
-        <span className="eyebrow">Área privada</span>
-        <h1>Entrar al panel</h1>
-        <p className="muted">Gestiona Majillo desde cualquier dispositivo.</p>
+        <div className="auth-tools"><ThemeToggle /></div>
+        <span className="eyebrow">Cuenta Majillo</span>
+        <h1>Iniciar sesión</h1>
+        <p className="muted">Accede a tu cuenta desde cualquier dispositivo.</p>
         <form onSubmit={handleSubmit}>
           <div className="field">
             <label htmlFor="email">Email</label>
