@@ -329,10 +329,17 @@ h2 {
   justify-content: space-between;
 }
 
-.footer-links {
-  display: grid;
+.footer-side {
+  align-items: flex-end;
+  display: flex;
+  flex-direction: column;
   gap: 18px;
-  grid-template-columns: repeat(2, max-content);
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
   justify-content: end;
 }
 
@@ -358,7 +365,6 @@ h2 {
 .public-footer small {
   display: block;
   font-size: 0.78rem;
-  margin-top: 28px;
 }
 
 .about-page,
@@ -721,6 +727,11 @@ h2 {
     flex-direction: column;
   }
 
+  .footer-side {
+    align-items: flex-start;
+    width: 100%;
+  }
+
   .footer-links {
     justify-content: start;
   }
@@ -763,9 +774,3 @@ h2 {
   }
 }
 
-@media (max-width: 390px) {
-  .footer-links {
-    grid-template-columns: 1fr;
-    width: 100%;
-  }
-}

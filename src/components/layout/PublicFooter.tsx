@@ -10,14 +10,16 @@ export function PublicFooter({ id }: { id?: string }) {
           <Link className="brand" to="/">Majillo</Link>
           <p>Una marca que empieza con calma y crece con intención.</p>
         </div>
-        <nav className="footer-links" aria-label="Información legal">
-          <Link to="/legal/aviso-legal">Aviso legal</Link>
-          <Link to="/legal/privacidad">Privacidad</Link>
-          <Link to="/legal/cookies">Cookies</Link>
-          <Link to="/legal/condiciones">Condiciones</Link>
-        </nav>
+        <div className="footer-side">
+          <nav className="footer-links" aria-label="Información legal">
+            <Link to="/legal/aviso-legal">Aviso legal</Link>
+            <Link to="/legal/privacidad">Privacidad</Link>
+            <Link to="/legal/cookies">Cookies</Link>
+            <Link to="/legal/condiciones">Condiciones</Link>
+          </nav>
+          <small>© {currentYear} Majillo. Todos los derechos reservados.</small>
+        </div>
       </div>
-      <small>© {currentYear} Majillo. Todos los derechos reservados.</small>
     </footer>
   )
 }
