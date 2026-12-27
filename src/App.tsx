@@ -4,6 +4,8 @@ import { PublicLayout } from './components/layout/PublicLayout'
 import { DashboardPage } from './features/admin/DashboardPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { HomePage } from './features/public/HomePage'
+import { AboutPage } from './features/public/AboutPage'
+import { LegalPage } from './features/public/LegalPage'
 import './App.css'
 
 function App() {
@@ -12,6 +14,8 @@ function App() {
       <Routes>
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/conocenos" element={<AboutPage />} />
+          <Route path="/legal/:document" element={<LegalPage />} />
         </Route>
         <Route path="/admin/login" element={<LoginPage />} />
         <Route path="/admin" element={<AdminLayout />}>

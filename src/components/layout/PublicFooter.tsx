@@ -1,8 +1,23 @@
+import { Link } from 'react-router-dom'
+
+const currentYear = new Date().getFullYear()
+
 export function PublicFooter({ id }: { id?: string }) {
   return (
     <footer className="public-footer" id={id}>
-      <strong>Majillo</strong>
-      <p>Una marca que empieza con calma y crece con intención.</p>
+      <div className="footer-main">
+        <div>
+          <Link className="brand" to="/">Majillo</Link>
+          <p>Una marca que empieza con calma y crece con intención.</p>
+        </div>
+        <nav className="footer-links" aria-label="Información legal">
+          <Link to="/legal/aviso-legal">Aviso legal</Link>
+          <Link to="/legal/privacidad">Privacidad</Link>
+          <Link to="/legal/cookies">Cookies</Link>
+          <Link to="/legal/condiciones">Condiciones</Link>
+        </nav>
+      </div>
+      <small>© {currentYear} Majillo. Todos los derechos reservados.</small>
     </footer>
   )
 }
