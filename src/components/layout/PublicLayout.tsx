@@ -8,7 +8,7 @@ export function PublicLayout() {
       <header className="public-header">
         <Link className="brand" to="/">Majillo</Link>
         <nav className="public-nav" aria-label="Navegación principal">
-          <Link to="/#propuesta">La propuesta</Link>
+          <Link to="/propuesta">La propuesta</Link>
           <Link to="/conocenos">Conócenos</Link>
           <Link to="/#contacto">Contacto</Link>
           <ThemeToggle />
