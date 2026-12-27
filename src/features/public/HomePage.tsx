@@ -1,5 +1,3 @@
-import { Link } from 'react-router-dom'
-
 export function HomePage() {
   return (
     <main>
@@ -13,13 +11,13 @@ export function HomePage() {
           </p>
           <div className="hero-actions">
             <a className="button" href="#propuesta">Conócenos</a>
-            <Link className="button secondary" to="/admin/login">Área privada</Link>
+            <a className="button secondary" href="#propuesta">Ver la propuesta</a>
           </div>
         </div>
         <div className="hero-card" aria-label="Presentación de Majillo">
           <div className="hero-card-content">
             <span className="eyebrow">Desde la familia</span>
-            <strong>majillo</strong>
+            <strong>Majillo</strong>
             <span>Una identidad propia.</span>
           </div>
         </div>

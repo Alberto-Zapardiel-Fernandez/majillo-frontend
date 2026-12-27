@@ -5,7 +5,7 @@ export function PublicLayout() {
   return (
     <div className="site-shell">
       <header className="public-header">
-        <Link className="brand" to="/">majillo</Link>
+        <Link className="brand" to="/">Majillo</Link>
         <nav className="public-nav" aria-label="Navegación principal">
           <a href="#propuesta">La propuesta</a>
           <a href="#contacto">Contacto</a>
@@ -15,7 +15,7 @@ export function PublicLayout() {
       </header>
       <Outlet />
       <footer className="public-footer" id="contacto">
-        <strong>majillo</strong>
+        <strong>Majillo</strong>
         <p>Una marca que empieza con calma y crece con intención.</p>
       </footer>
     </div>

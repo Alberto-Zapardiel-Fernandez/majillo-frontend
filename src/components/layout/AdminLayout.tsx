@@ -17,7 +17,7 @@ export function AdminLayout() {
   return (
     <div className="admin-shell">
       <header className="admin-header">
-        <Link className="brand" to="/admin">majillo / admin</Link>
+        <Link className="brand" to="/admin">Majillo / admin</Link>
         <nav className="admin-nav" aria-label="Navegación de administración">
           <Link to="/admin">Resumen</Link>
           <Link to="/admin/catalog">Catálogo</Link>

@@ -29,7 +29,7 @@ export function LoginPage() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <Link className="brand" to="/">majillo</Link>
+        <Link className="brand" to="/">Majillo</Link>
         <div className="auth-tools"><ThemeToggle /></div>
         <span className="eyebrow">Cuenta Majillo</span>
         <h1>Iniciar sesión</h1>

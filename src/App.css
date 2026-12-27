@@ -1,33 +1,33 @@
 :root,
 :root[data-theme="dark"] {
-  --ink: #f2f5ef;
-  --muted: #b6c0b7;
-  --paper: #111613;
-  --surface: #1b231e;
-  --surface-raised: #222d25;
-  --line: #39463d;
-  --brand: #9de2b6;
-  --brand-strong: #c7f3d5;
-  --brand-contrast: #102018;
-  --highlight: #263d2e;
+  --ink: #f7f3ed;
+  --muted: #c1bbb3;
+  --paper: #15171c;
+  --surface: #20232b;
+  --surface-raised: #292d37;
+  --line: #3d424d;
+  --brand: #d88751;
+  --brand-strong: #f0a873;
+  --brand-contrast: #ffffff;
+  --highlight: #352a28;
   --danger: #ffb4a8;
-  --shadow: 0 18px 50px rgba(0, 0, 0, 0.32);
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.34);
   color-scheme: dark;
 }
 
 :root[data-theme="light"] {
-  --ink: #17231b;
-  --muted: #5d6c61;
-  --paper: #f4f6f1;
+  --ink: #24252a;
+  --muted: #65636a;
+  --paper: #f7f5f1;
   --surface: #ffffff;
-  --surface-raised: #edf4ed;
-  --line: #d6e0d5;
-  --brand: #286342;
-  --brand-strong: #1d4e32;
+  --surface-raised: #f0eee9;
+  --line: #dedbd4;
+  --brand: #a9552d;
+  --brand-strong: #874321;
   --brand-contrast: #ffffff;
-  --highlight: #e0f0e3;
+  --highlight: #f2e2d7;
   --danger: #a33c2e;
-  --shadow: 0 18px 50px rgba(27, 49, 31, 0.1);
+  --shadow: 0 18px 50px rgba(60, 45, 35, 0.11);
   color-scheme: light;
 }
 
@@ -41,6 +41,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  transition: background-color 280ms ease, color 280ms ease;
 }
 
 button,
@@ -51,6 +52,7 @@ input {
 a {
   color: inherit;
   text-decoration: none;
+  transition: color 260ms ease, background-color 260ms ease, border-color 260ms ease;
 }
 
 .site-shell {
@@ -64,7 +66,7 @@ a {
   justify-content: space-between;
   margin: 0 auto;
   max-width: 1180px;
-  padding: 24px 28px;
+  padding: 18px 28px;
 }
 
 .brand {
@@ -121,10 +123,13 @@ a {
   display: inline-block;
   font-weight: 700;
   padding: 12px 20px;
+  transition: background-color 260ms ease, box-shadow 260ms ease, transform 260ms ease;
 }
 
 .button:hover {
   background: var(--brand-strong);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--brand) 24%, transparent);
+  transform: translateY(-1px);
 }
 
 .button.secondary {
@@ -136,12 +141,12 @@ a {
 .hero {
   align-items: center;
   display: grid;
-  gap: 50px;
+  gap: 36px;
   grid-template-columns: 1.1fr 0.9fr;
   margin: 0 auto;
   max-width: 1180px;
-  min-height: 620px;
-  padding: 72px 28px;
+  min-height: 540px;
+  padding: 42px 28px 58px;
 }
 
 .eyebrow {
@@ -190,6 +195,7 @@ h2 {
   min-height: 390px;
   padding: 34px;
   position: relative;
+  transition: background-color 280ms ease, box-shadow 280ms ease;
 }
 
 .hero-card::after {
@@ -228,6 +234,13 @@ h2 {
   border: 1px solid var(--line);
   border-radius: 22px;
   padding: 24px;
+  transition: background-color 280ms ease, border-color 280ms ease, transform 260ms ease;
+}
+
+.feature-card:hover,
+.stat-card:hover {
+  border-color: color-mix(in srgb, var(--brand) 55%, var(--line));
+  transform: translateY(-2px);
 }
 
 .feature-card p,
@@ -259,6 +272,7 @@ h2 {
   max-width: 430px;
   padding: 36px;
   width: 100%;
+  transition: background-color 280ms ease, border-color 280ms ease;
 }
 
 .auth-tools {
@@ -289,6 +303,7 @@ h2 {
   border-radius: 12px;
   padding: 13px 14px;
   width: 100%;
+  transition: background-color 280ms ease, border-color 260ms ease, box-shadow 260ms ease;
 }
 
 .field input:focus {
