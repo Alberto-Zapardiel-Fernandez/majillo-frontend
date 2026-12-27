@@ -7,11 +7,13 @@ import { HomePage } from './features/public/HomePage'
 import { AboutPage } from './features/public/AboutPage'
 import { LegalPage } from './features/public/LegalPage'
 import { CookieConsent } from './components/privacy/CookieConsent'
+import { GoogleOAuthProvider } from '@react-oauth/google'
 import './App.css'
 
 function App() {
-  return (
-    <BrowserRouter>
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
+  const routes = (
+    <>
       <Routes>
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
@@ -33,6 +35,14 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <CookieConsent />
+    </>
+  )
+
+  return (
+    <BrowserRouter>
+      {googleClientId ? (
+        <GoogleOAuthProvider clientId={googleClientId}>{routes}</GoogleOAuthProvider>
+      ) : routes}
     </BrowserRouter>
   )
 }

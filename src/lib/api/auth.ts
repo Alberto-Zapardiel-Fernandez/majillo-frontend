@@ -15,6 +15,11 @@ export async function refreshSession() {
   saveAccessToken(response.accessToken)
 }
 
+export async function loginWithGoogle(idToken: string) {
+  const response = await post<AuthResponse>('/auth/google', { idToken })
+  saveAccessToken(response.accessToken)
+}
+
 export function validateSession() {
   return get<void>('/auth/session')
 }

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { GoogleLogin } from '@react-oauth/google'
 import { Link, useNavigate } from 'react-router-dom'
-import { login } from '../../lib/api/auth'
+import { login, loginWithGoogle } from '../../lib/api/auth'
 import { ThemeToggle } from '../../components/theme/ThemeToggle'
 import { PublicFooter } from '../../components/layout/PublicFooter'
 
@@ -56,6 +57,30 @@ export function LoginPage() {
             </button>
           </form>
         </section>
+        {import.meta.env.VITE_GOOGLE_CLIENT_ID ? (
+          <div className="google-login">
+            <span className="auth-divider">o continúa con Google</span>
+            <GoogleLogin
+              onSuccess={async (response) => {
+                if (!response.credential) {
+                  setError('Google no ha devuelto una credencial válida.')
+                  return
+                }
+                setError(null)
+                setSubmitting(true)
+                try {
+                  await loginWithGoogle(response.credential)
+                  navigate('/admin', { replace: true })
+                } catch {
+                  setError('No hemos podido validar tu cuenta de Google.')
+                } finally {
+                  setSubmitting(false)
+                }
+              }}
+              onError={() => setError('No hemos podido iniciar sesión con Google.')}
+            />
+          </div>
+        ) : null}
       </main>
       <PublicFooter />
     </div>
