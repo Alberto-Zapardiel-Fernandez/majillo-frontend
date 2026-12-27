@@ -29,9 +29,14 @@ export function LoginPage() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <Link className="brand" to="/">Majillo</Link>
-        <div className="auth-tools"><ThemeToggle /></div>
-        <span className="eyebrow">Cuenta Majillo</span>
+        <div className="auth-header">
+          <Link className="auth-back" to="/" aria-label="Volver a la página principal">
+            <span aria-hidden="true">←</span>
+            <span className="auth-back-label">Volver</span>
+          </Link>
+          <Link className="brand" to="/">Majillo</Link>
+          <ThemeToggle />
+        </div>
         <h1>Iniciar sesión</h1>
         <p className="muted">Accede a tu cuenta desde cualquier dispositivo.</p>
         <form onSubmit={handleSubmit}>
