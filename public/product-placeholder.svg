@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title desc">
+  <title id="title">Producto sin imagen</title>
+  <desc id="desc">Imagen predeterminada para productos sin fotografía</desc>
+  <rect width="800" height="600" fill="#eaf3fc"/>
+  <path d="M245 430h310l-28-205-62-32-65 44-65-44-62 32z" fill="#1557a0" opacity=".16"/>
+  <path d="M325 188l75 49 75-49 42 22-26 178H284l-26-178z" fill="none" stroke="#1557a0" stroke-width="10"/>
+  <path d="M400 237v151" stroke="#1557a0" stroke-width="10"/>
+  <text x="400" y="485" fill="#1557a0" font-family="Arial, sans-serif" font-size="32" text-anchor="middle">Sin imagen</text>
+</svg>

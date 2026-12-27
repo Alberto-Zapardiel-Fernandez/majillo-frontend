@@ -2,10 +2,13 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AdminLayout } from './components/layout/AdminLayout'
 import { PublicLayout } from './components/layout/PublicLayout'
 import { DashboardPage } from './features/admin/DashboardPage'
-import { CatalogPage } from './features/admin/CatalogPage'
+import { CatalogOverviewPage } from './features/admin/CatalogOverviewPage'
+import { ProductsPage } from './features/admin/ProductsPage'
 import { OrdersPage } from './features/admin/OrdersPage'
 import { PurchasesPage } from './features/admin/PurchasesPage'
 import { StockPage } from './features/admin/StockPage'
+import { SuppliersPage } from './features/admin/SuppliersPage'
+import { MasterDataPage } from './features/admin/MasterDataPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { HomePage } from './features/public/HomePage'
 import { AboutPage } from './features/public/AboutPage'
@@ -27,11 +30,11 @@ function App() {
         <Route path="/admin/login" element={<LoginPage />} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<DashboardPage />} />
-          <Route
-            path="catalog"
-            element={<CatalogPage />}
-          />
+          <Route path="products" element={<ProductsPage />} />
+          <Route path="catalog" element={<CatalogOverviewPage />} />
+          <Route path="master-data" element={<MasterDataPage />} />
           <Route path="stock" element={<StockPage />} />
+          <Route path="suppliers" element={<SuppliersPage />} />
           <Route path="orders" element={<OrdersPage />} />
           <Route path="purchases" element={<PurchasesPage />} />
         </Route>

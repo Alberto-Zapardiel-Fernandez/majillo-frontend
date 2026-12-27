@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, Outlet, useNavigate } from 'react-router-dom'
-import { logout, refreshSession, validateSession } from '../../lib/api/auth'
-import { ApiError } from '../../lib/api/client'
+import { logout, validateSession } from '../../lib/api/auth'
+import { ApiError, refreshAccessToken } from '../../lib/api/client'
 import { hasRole } from '../../lib/auth/session'
 import { ThemeToggle } from '../theme/ThemeToggle'
 import { PublicFooter } from './PublicFooter'
@@ -23,7 +23,7 @@ export function AdminLayout() {
         }
 
         try {
-          await refreshSession()
+          await refreshAccessToken()
           await validateSession()
         } catch {
           if (active) setStatus('unauthorized')
@@ -62,8 +62,11 @@ export function AdminLayout() {
         <Link className="brand" to="/admin">Majillo / admin</Link>
         <nav className="admin-nav" aria-label="Navegación de administración">
           <Link to="/admin">Resumen</Link>
+          <Link to="/admin/products">Productos</Link>
           <Link to="/admin/catalog">Catálogo</Link>
+          <Link to="/admin/master-data">Datos maestros</Link>
           <Link to="/admin/stock">Stock</Link>
+          <Link to="/admin/suppliers">Proveedores</Link>
           <Link to="/admin/orders">Pedidos</Link>
           <Link to="/admin/purchases">Compras</Link>
           <ThemeToggle />

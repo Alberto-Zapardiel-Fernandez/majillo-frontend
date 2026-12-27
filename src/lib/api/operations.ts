@@ -1,4 +1,4 @@
-import { get, post } from './client'
+import { del, get, post, put } from './client'
 
 export type Warehouse = {
   id: string
@@ -19,6 +19,11 @@ export type ProductVariant = {
 export type Supplier = {
   id: string
   name: string
+  taxIdentifier?: string
+  phone?: string
+  email?: string
+  website?: string
+  notes?: string
   active: boolean
 }
 
@@ -79,6 +84,44 @@ export function createWarehouse(input: { name: string; code: string; address?: s
   return post<Warehouse>('/warehouses', input)
 }
 
+export function updateWarehouse(
+  warehouseId: string,
+  input: { name: string; code: string; address?: string },
+) {
+  return put<Warehouse>(`/warehouses/${warehouseId}`, input)
+}
+
+export function createSupplier(input: {
+  name: string
+  taxIdentifier?: string
+  phone?: string
+  email?: string
+  website?: string
+  notes?: string
+  active?: boolean
+}) {
+  return post<Supplier>('/suppliers', input)
+}
+
+export function updateSupplier(
+  supplierId: string,
+  input: {
+    name: string
+    taxIdentifier?: string
+    phone?: string
+    email?: string
+    website?: string
+    notes?: string
+    active?: boolean
+  },
+) {
+  return put<Supplier>(`/suppliers/${supplierId}`, input)
+}
+
+export function deactivateSupplier(supplierId: string) {
+  return del(`/suppliers/${supplierId}`)
+}
+
 export function listVariants(productId: string) {
   return get<ProductVariant[]>(`/products/${productId}/variants`)
 }
@@ -109,6 +152,10 @@ export function adjustStock(input: {
 
 export function listSuppliers() {
   return get<Supplier[]>('/suppliers?activeOnly=true')
+}
+
+export function listAllSuppliers() {
+  return get<Supplier[]>('/suppliers?activeOnly=false')
 }
 
 export function listClients() {

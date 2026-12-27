@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { listProducts } from '../../lib/api/catalog'
+import { ApiError } from '../../lib/api/client'
 import {
   adjustStock,
   createWarehouse,
@@ -8,6 +9,7 @@ import {
   listStockMovements,
   listVariants,
   listWarehouses,
+  updateWarehouse,
 } from '../../lib/api/operations'
 import type { InventoryMovement, InventoryStock, ProductVariant, Warehouse } from '../../lib/api/operations'
 
@@ -20,10 +22,13 @@ export function StockPage() {
   const [movements, setMovements] = useState<InventoryMovement[]>([])
   const [name, setName] = useState('')
   const [code, setCode] = useState('')
+  const [address, setAddress] = useState('')
+  const [editingWarehouseId, setEditingWarehouseId] = useState<string | null>(null)
   const [delta, setDelta] = useState(1)
   const [reason, setReason] = useState('ADJUSTMENT')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
 
   async function loadData() {
     try {
@@ -64,13 +69,24 @@ export function StockPage() {
 
   async function handleWarehouse(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setError(null)
+    setSuccess(null)
     try {
-      await createWarehouse({ name, code })
+      const warehouse = editingWarehouseId
+        ? await updateWarehouse(editingWarehouseId, { name, code, address })
+        : await createWarehouse({ name, code, address })
       setName('')
       setCode('')
+      setAddress('')
+      setEditingWarehouseId(null)
+      setSuccess(`Almacén "${warehouse.name}" ${editingWarehouseId ? 'actualizado' : 'creado'} correctamente.`)
       await loadData()
-    } catch {
-      setError('No hemos podido crear el almacén. Revisa que el código sea único.')
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.status === 409) {
+        setError('Ya existe un almacén con ese código. Introduce un código diferente.')
+      } else {
+        setError('No hemos podido crear el almacén. Revisa los datos introducidos.')
+      }
     }
   }
 
@@ -95,6 +111,7 @@ export function StockPage() {
       <h1>Stock</h1>
       <p className="muted">Controla existencias, almacenes y movimientos auditables.</p>
       {error && <p className="form-error" role="alert">{error}</p>}
+      {success && <p className="form-success" role="status">{success}</p>}
       {loading ? <p className="muted">Cargando inventario...</p> : (
         <div className="dashboard-grid">
           <section className="dashboard-panel">
@@ -138,11 +155,23 @@ export function StockPage() {
               </div>
             ))}</div> : <p className="muted">No hay movimientos para esta selección.</p>}
             <hr className="panel-divider" />
-            <div className="panel-heading"><div><span className="eyebrow">Configuración</span><h2>Nuevo almacén</h2></div></div>
+            <div className="panel-heading"><div><span className="eyebrow">Almacenes existentes</span><h2>{warehouses.length} almacén{warehouses.length === 1 ? '' : 'es'}</h2></div></div>
+            {warehouses.length ? <div className="activity-list">{warehouses.map((warehouse) => (
+              <div className="activity-row" key={warehouse.id}>
+                <div><strong>{warehouse.name}</strong><span>{warehouse.code}{warehouse.address ? ` · ${warehouse.address}` : ' · Sin dirección'}</span></div>
+                <div className="product-card-actions">
+                  <span className={`status ${warehouse.active ? 'status-confirmed' : 'status-cancelled'}`}>{warehouse.active ? 'Activo' : 'Inactivo'}</span>
+                  <button className="button secondary" type="button" onClick={() => { setEditingWarehouseId(warehouse.id); setName(warehouse.name); setCode(warehouse.code); setAddress(warehouse.address ?? '') }}>Editar</button>
+                </div>
+              </div>
+            ))}</div> : <p className="muted">Todavía no hay almacenes creados.</p>}
+            <hr className="panel-divider" />
+            <div className="panel-heading"><div><span className="eyebrow">{editingWarehouseId ? 'Edición' : 'Configuración'}</span><h2>{editingWarehouseId ? 'Modificar almacén' : 'Nuevo almacén'}</h2></div>{editingWarehouseId && <button className="button secondary" type="button" onClick={() => { setEditingWarehouseId(null); setName(''); setCode(''); setAddress('') }}>Cancelar edición</button>}</div>
             <form onSubmit={handleWarehouse}>
               <div className="field"><label htmlFor="warehouse-name">Nombre</label><input id="warehouse-name" required value={name} onChange={(event) => setName(event.target.value)} /></div>
               <div className="field"><label htmlFor="warehouse-code">Código</label><input id="warehouse-code" required value={code} onChange={(event) => setCode(event.target.value)} /></div>
-              <button className="button secondary" type="submit">Crear almacén</button>
+              <div className="field"><label htmlFor="warehouse-address">Dirección</label><input id="warehouse-address" value={address} onChange={(event) => setAddress(event.target.value)} /></div>
+              <button className="button secondary" type="submit">{editingWarehouseId ? 'Guardar cambios' : 'Crear almacén'}</button>
             </form>
           </section>
         </div>

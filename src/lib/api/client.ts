@@ -1,19 +1,40 @@
-import { getAccessToken } from '../auth/session'
+import { getAccessToken, isAccessTokenExpiringSoon } from '../auth/session'
 
 const apiUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api/v1'
+let refreshPromise: Promise<void> | null = null
 
 export class ApiError extends Error {
   readonly status: number
 
-  constructor(status: number) {
-    super(`API request failed with status ${status}`)
+  constructor(status: number, message = `API request failed with status ${status}`) {
+    super(message)
     this.name = 'ApiError'
     this.status = status
   }
 }
 
-async function request<T>(path: string, init: RequestInit): Promise<T> {
-  const token = getAccessToken()
+export async function refreshAccessToken(): Promise<void> {
+  if (!refreshPromise) {
+    refreshPromise = import('./auth')
+      .then(({ refreshSession }) => refreshSession())
+      .finally(() => {
+        refreshPromise = null
+      })
+  }
+  return refreshPromise
+}
+
+async function request<T>(path: string, init: RequestInit, retried = false): Promise<T> {
+  let token = getAccessToken()
+  if (!retried && !path.startsWith('/auth/') && isAccessTokenExpiringSoon(token)) {
+    try {
+      await refreshAccessToken()
+      token = getAccessToken()
+    } catch {
+      throw new ApiError(401, 'La sesión administrativa ha caducado. Inicia sesión de nuevo.')
+    }
+  }
+
   const response = await fetch(`${apiUrl}${path}`, {
     ...init,
     headers: {
@@ -23,6 +44,15 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
     },
     credentials: 'include',
   })
+
+  if (response.status === 401 && !retried && !path.startsWith('/auth/')) {
+    try {
+      await refreshAccessToken()
+      return request<T>(path, init, true)
+    } catch {
+      throw new ApiError(401, 'La sesión administrativa ha caducado. Inicia sesión de nuevo.')
+    }
+  }
 
   if (!response.ok) throw new ApiError(response.status)
   if (response.status === 204) return undefined as T
@@ -41,16 +71,39 @@ export function post<T>(path: string, body?: unknown): Promise<T> {
   })
 }
 
+export function put<T>(path: string, body: unknown): Promise<T> {
+  return request<T>(path, {
+    method: 'PUT',
+    body: JSON.stringify(body),
+  })
+}
+
+export function patch<T>(path: string, body: unknown): Promise<T> {
+  return request<T>(path, {
+    method: 'PATCH',
+    body: JSON.stringify(body),
+  })
+}
+
+export function del<T = void>(path: string): Promise<T> {
+  return request<T>(path, { method: 'DELETE' })
+}
+
 export async function uploadFile<T>(
   path: string,
   file: File,
   fields: Record<string, string> = {},
+  retried = false,
 ): Promise<T> {
   const formData = new FormData()
   formData.append('file', file)
   Object.entries(fields).forEach(([key, value]) => formData.append(key, value))
 
-  const token = getAccessToken()
+  let token = getAccessToken()
+  if (!retried && isAccessTokenExpiringSoon(token)) {
+    await refreshAccessToken()
+    token = getAccessToken()
+  }
   const response = await fetch(`${apiUrl}${path}`, {
     method: 'POST',
     body: formData,
@@ -58,6 +111,39 @@ export async function uploadFile<T>(
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   })
 
+  if (response.status === 401 && !retried) {
+    await refreshAccessToken()
+    return uploadFile(path, file, fields, true)
+  }
   if (!response.ok) throw new ApiError(response.status)
   return response.json() as Promise<T>
+}
+
+export async function downloadFile(
+  path: string,
+  filename: string,
+  retried = false,
+): Promise<void> {
+  let token = getAccessToken()
+  if (!retried && isAccessTokenExpiringSoon(token)) {
+    await refreshAccessToken()
+    token = getAccessToken()
+  }
+  const response = await fetch(`${apiUrl}${path}`, {
+    method: 'GET',
+    credentials: 'include',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+  if (response.status === 401 && !retried) {
+    await refreshAccessToken()
+    return downloadFile(path, filename, true)
+  }
+  if (!response.ok) throw new ApiError(response.status)
+  const blob = await response.blob()
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = filename
+  anchor.click()
+  URL.revokeObjectURL(url)
 }
