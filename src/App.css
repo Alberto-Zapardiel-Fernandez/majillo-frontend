@@ -728,6 +728,14 @@ h2 {
   min-height: 100vh;
 }
 
+.auth-loading {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+}
+
 .auth-shell .auth-page {
   flex: 1;
   min-height: 0;

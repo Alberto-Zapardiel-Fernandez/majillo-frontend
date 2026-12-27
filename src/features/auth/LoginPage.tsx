@@ -19,7 +19,7 @@ export function LoginPage() {
 
     try {
       await login(email, password)
-      navigate('/admin')
+      navigate('/admin', { replace: true })
     } catch {
       setError('No hemos podido iniciar sesión. Revisa tus datos e inténtalo de nuevo.')
     } finally {

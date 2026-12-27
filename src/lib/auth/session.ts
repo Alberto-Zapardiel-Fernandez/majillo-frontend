@@ -15,3 +15,28 @@ export function hasAccessToken() {
 export function clearAccessToken() {
   window.localStorage.removeItem(accessTokenKey)
 }
+
+type JwtPayload = {
+  roles?: unknown
+}
+
+export function getRoles(): string[] {
+  const token = getAccessToken()
+  if (!token) return []
+
+  try {
+    const payload = token.split('.')[1]
+    if (!payload) return []
+    const decoded = window.atob(payload.replace(/-/g, '+').replace(/_/g, '/'))
+    const parsed = JSON.parse(decoded) as JwtPayload
+    return Array.isArray(parsed.roles)
+      ? parsed.roles.filter((role): role is string => typeof role === 'string')
+      : []
+  } catch {
+    return []
+  }
+}
+
+export function hasRole(role: string) {
+  return getRoles().includes(role)
+}

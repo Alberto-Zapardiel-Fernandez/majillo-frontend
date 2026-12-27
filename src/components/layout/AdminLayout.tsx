@@ -1,18 +1,59 @@
+import { useEffect, useState } from 'react'
 import { Link, Navigate, Outlet, useNavigate } from 'react-router-dom'
-import { clearAccessToken, hasAccessToken } from '../../lib/auth/session'
+import { logout, refreshSession, validateSession } from '../../lib/api/auth'
+import { ApiError } from '../../lib/api/client'
+import { hasRole } from '../../lib/auth/session'
 import { ThemeToggle } from '../theme/ThemeToggle'
 import { PublicFooter } from './PublicFooter'
 
 export function AdminLayout() {
   const navigate = useNavigate()
+  const [status, setStatus] = useState<'checking' | 'authorized' | 'unauthorized'>('checking')
 
-  if (!hasAccessToken()) {
-    return <Navigate to="/admin/login" replace />
+  useEffect(() => {
+    let active = true
+
+    async function verifySession() {
+      try {
+        await validateSession()
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.status !== 401) {
+          if (active) setStatus('unauthorized')
+          return
+        }
+
+        try {
+          await refreshSession()
+          await validateSession()
+        } catch {
+          if (active) setStatus('unauthorized')
+          return
+        }
+      }
+
+      if (active) setStatus(hasRole('ADMIN') ? 'authorized' : 'unauthorized')
+    }
+
+    void verifySession()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  async function handleLogout() {
+    try {
+      await logout()
+    } finally {
+      navigate('/admin/login', { replace: true })
+    }
   }
 
-  function logout() {
-    clearAccessToken()
-    navigate('/admin/login')
+  if (status === 'checking') {
+    return <main className="auth-loading" aria-live="polite">Comprobando sesión...</main>
+  }
+
+  if (status === 'unauthorized') {
+    return <Navigate to="/admin/login" replace />
   }
 
   return (
@@ -24,7 +65,7 @@ export function AdminLayout() {
           <Link to="/admin/catalog">Catálogo</Link>
           <Link to="/admin/stock">Stock</Link>
           <ThemeToggle />
-          <button className="button secondary" type="button" onClick={logout}>Salir</button>
+          <button className="button secondary" type="button" onClick={() => void handleLogout()}>Salir</button>
         </nav>
       </header>
       <main className="admin-main">
