@@ -48,7 +48,7 @@ export function CookieConsent() {
   if (consent && !showSettings) return null
 
   return (
-    <aside className="cookie-consent" aria-label="Preferencias de cookies">
+    <aside className={`cookie-consent${showSettings ? ' settings-open' : ''}`} aria-label="Preferencias de cookies">
       <div className="cookie-consent-content">
         <span className="eyebrow">Tu privacidad importa</span>
         <h2>Usamos cookies necesarias y preferencias</h2>

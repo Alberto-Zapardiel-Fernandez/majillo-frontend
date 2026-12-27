@@ -539,11 +539,13 @@ h2 {
   box-shadow: var(--shadow);
   display: flex;
   gap: 28px;
-  left: 20px;
+  left: 50%;
   max-width: 980px;
   padding: 22px 24px;
   position: fixed;
-  right: 20px;
+  right: auto;
+  transform: translateX(-50%);
+  width: calc(100% - 56px);
   z-index: 10;
 }
 
@@ -585,6 +587,27 @@ h2 {
 .cookie-settings {
   flex-basis: 100%;
   order: 3;
+}
+
+.cookie-consent.settings-open {
+  align-items: start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.cookie-consent.settings-open .cookie-consent-content {
+  grid-column: 1;
+}
+
+.cookie-consent.settings-open .cookie-actions {
+  align-self: start;
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.cookie-consent.settings-open .cookie-settings {
+  grid-column: 1 / -1;
+  grid-row: 2;
 }
 
 .cookie-settings label {
@@ -866,9 +889,23 @@ h2 {
     bottom: 12px;
     flex-direction: column;
     gap: 16px;
-    left: 12px;
+    left: 50%;
     padding: 18px;
-    right: 12px;
+    right: auto;
+    transform: translateX(-50%);
+    width: calc(100% - 24px);
+  }
+
+  .cookie-consent.settings-open {
+    display: flex;
+  }
+
+  .cookie-consent.settings-open .cookie-settings {
+    order: 0;
+  }
+
+  .cookie-consent.settings-open .cookie-actions {
+    order: 1;
   }
 
   .cookie-actions {
