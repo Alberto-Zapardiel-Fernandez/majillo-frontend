@@ -11,7 +11,6 @@ export function HomePage() {
           </p>
           <div className="hero-actions">
             <a className="button" href="#propuesta">Conócenos</a>
-            <a className="button secondary" href="#propuesta">Ver la propuesta</a>
           </div>
         </div>
         <div className="hero-card" aria-label="Presentación de Majillo">
