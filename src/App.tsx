@@ -6,7 +6,6 @@ import { LoginPage } from './features/auth/LoginPage'
 import { HomePage } from './features/public/HomePage'
 import { AboutPage } from './features/public/AboutPage'
 import { LegalPage } from './features/public/LegalPage'
-import { ProposalPage } from './features/public/ProposalPage'
 import { CookieConsent } from './components/privacy/CookieConsent'
 import './App.css'
 
@@ -16,7 +15,6 @@ function App() {
       <Routes>
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
-          <Route path="/propuesta" element={<ProposalPage />} />
           <Route path="/conocenos" element={<AboutPage />} />
           <Route path="/legal/:document" element={<LegalPage />} />
         </Route>
