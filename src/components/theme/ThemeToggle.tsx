@@ -28,10 +28,10 @@ export function ThemeToggle() {
       className="theme-toggle"
       type="button"
       aria-label={`Activar modo ${nextTheme === 'dark' ? 'oscuro' : 'claro'}`}
+      title={`Activar modo ${nextTheme === 'dark' ? 'oscuro' : 'claro'}`}
       onClick={() => setTheme(nextTheme)}
     >
       <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
-      {theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
     </button>
   )
 }
