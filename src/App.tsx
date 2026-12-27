@@ -2,6 +2,10 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AdminLayout } from './components/layout/AdminLayout'
 import { PublicLayout } from './components/layout/PublicLayout'
 import { DashboardPage } from './features/admin/DashboardPage'
+import { CatalogPage } from './features/admin/CatalogPage'
+import { OrdersPage } from './features/admin/OrdersPage'
+import { PurchasesPage } from './features/admin/PurchasesPage'
+import { StockPage } from './features/admin/StockPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { HomePage } from './features/public/HomePage'
 import { AboutPage } from './features/public/AboutPage'
@@ -25,12 +29,11 @@ function App() {
           <Route index element={<DashboardPage />} />
           <Route
             path="catalog"
-            element={<ComingSoon title="Catálogo" description="Aquí gestionaremos productos y variantes." />}
+            element={<CatalogPage />}
           />
-          <Route
-            path="stock"
-            element={<ComingSoon title="Stock" description="Aquí veremos existencias, entradas y movimientos." />}
-          />
+          <Route path="stock" element={<StockPage />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path="purchases" element={<PurchasesPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -44,16 +47,6 @@ function App() {
         <GoogleOAuthProvider clientId={googleClientId}>{routes}</GoogleOAuthProvider>
       ) : routes}
     </BrowserRouter>
-  )
-}
-
-function ComingSoon({ title, description }: { title: string; description: string }) {
-  return (
-    <section className="page-section">
-      <span className="eyebrow">Próximamente</span>
-      <h1>{title}</h1>
-      <p className="muted">{description}</p>
-    </section>
   )
 }
 

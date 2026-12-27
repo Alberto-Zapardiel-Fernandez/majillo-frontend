@@ -64,6 +64,8 @@ export function AdminLayout() {
           <Link to="/admin">Resumen</Link>
           <Link to="/admin/catalog">Catálogo</Link>
           <Link to="/admin/stock">Stock</Link>
+          <Link to="/admin/orders">Pedidos</Link>
+          <Link to="/admin/purchases">Compras</Link>
           <ThemeToggle />
           <button className="button secondary" type="button" onClick={() => void handleLogout()}>Salir</button>
         </nav>

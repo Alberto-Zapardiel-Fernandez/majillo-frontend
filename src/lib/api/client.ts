@@ -40,3 +40,24 @@ export function post<T>(path: string, body?: unknown): Promise<T> {
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 }
+
+export async function uploadFile<T>(
+  path: string,
+  file: File,
+  fields: Record<string, string> = {},
+): Promise<T> {
+  const formData = new FormData()
+  formData.append('file', file)
+  Object.entries(fields).forEach(([key, value]) => formData.append(key, value))
+
+  const token = getAccessToken()
+  const response = await fetch(`${apiUrl}${path}`, {
+    method: 'POST',
+    body: formData,
+    credentials: 'include',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+
+  if (!response.ok) throw new ApiError(response.status)
+  return response.json() as Promise<T>
+}

@@ -56,31 +56,31 @@ export function LoginPage() {
               {submitting ? 'Entrando...' : 'Entrar'}
             </button>
           </form>
+          {import.meta.env.VITE_GOOGLE_CLIENT_ID ? (
+            <div className="google-login">
+              <span className="auth-divider">o continúa con Google</span>
+              <GoogleLogin
+                onSuccess={async (response) => {
+                  if (!response.credential) {
+                    setError('Google no ha devuelto una credencial válida.')
+                    return
+                  }
+                  setError(null)
+                  setSubmitting(true)
+                  try {
+                    await loginWithGoogle(response.credential)
+                    navigate('/admin', { replace: true })
+                  } catch {
+                    setError('No hemos podido validar tu cuenta de Google.')
+                  } finally {
+                    setSubmitting(false)
+                  }
+                }}
+                onError={() => setError('No hemos podido iniciar sesión con Google.')}
+              />
+            </div>
+          ) : null}
         </section>
-        {import.meta.env.VITE_GOOGLE_CLIENT_ID ? (
-          <div className="google-login">
-            <span className="auth-divider">o continúa con Google</span>
-            <GoogleLogin
-              onSuccess={async (response) => {
-                if (!response.credential) {
-                  setError('Google no ha devuelto una credencial válida.')
-                  return
-                }
-                setError(null)
-                setSubmitting(true)
-                try {
-                  await loginWithGoogle(response.credential)
-                  navigate('/admin', { replace: true })
-                } catch {
-                  setError('No hemos podido validar tu cuenta de Google.')
-                } finally {
-                  setSubmitting(false)
-                }
-              }}
-              onError={() => setError('No hemos podido iniciar sesión con Google.')}
-            />
-          </div>
-        ) : null}
       </main>
       <PublicFooter />
     </div>

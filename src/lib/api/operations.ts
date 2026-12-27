@@ -1,0 +1,163 @@
+import { get, post } from './client'
+
+export type Warehouse = {
+  id: string
+  name: string
+  code: string
+  address?: string
+  active: boolean
+}
+
+export type ProductVariant = {
+  id: string
+  sku: string
+  product?: { id: string; name: string }
+  size?: { name: string }
+  color?: { name: string }
+}
+
+export type Supplier = {
+  id: string
+  name: string
+  active: boolean
+}
+
+export type Client = {
+  id: string
+  name: string
+  active: boolean
+}
+
+export type SupplierOffer = {
+  id: string
+  supplierSku: string
+  unitCost: number
+  currency?: string
+  active: boolean
+  supplier?: Supplier
+  variant?: ProductVariant
+}
+
+export type InventoryStock = {
+  id: string
+  quantity: number
+  warehouse: Warehouse
+  variant: ProductVariant
+  updatedAt: string
+}
+
+export type InventoryMovement = {
+  id: string
+  quantity: number
+  reason: string
+  reference?: string
+  createdAt: string
+}
+
+export type Purchase = {
+  id: string
+  status: 'DRAFT' | 'ORDERED' | 'RECEIVED'
+  supplier: Supplier
+  warehouse: Warehouse
+  orderedAt: string
+  receivedAt?: string
+}
+
+export type Order = {
+  id: string
+  status: 'DRAFT' | 'CONFIRMED' | 'FULFILLED' | 'CANCELLED'
+  client?: Client
+  warehouse: Warehouse
+  createdAt: string
+}
+
+export function listWarehouses() {
+  return get<Warehouse[]>('/warehouses')
+}
+
+export function createWarehouse(input: { name: string; code: string; address?: string }) {
+  return post<Warehouse>('/warehouses', input)
+}
+
+export function listVariants(productId: string) {
+  return get<ProductVariant[]>(`/products/${productId}/variants`)
+}
+
+export function listSupplierOffers(variantId: string) {
+  return get<SupplierOffer[]>(`/variants/${variantId}/supplier-offers`)
+}
+
+export function getStock(warehouseId: string, variantId: string) {
+  return get<InventoryStock>(`/warehouses/${warehouseId}/variants/${variantId}/stock`)
+}
+
+export function listStockMovements(warehouseId: string, variantId: string) {
+  return get<InventoryMovement[]>(
+    `/warehouses/${warehouseId}/variants/${variantId}/stock-movements`,
+  )
+}
+
+export function adjustStock(input: {
+  warehouseId: string
+  variantId: string
+  delta: number
+  reason: string
+  reference?: string
+}) {
+  return post<InventoryStock>('/stock/adjustments', input)
+}
+
+export function listSuppliers() {
+  return get<Supplier[]>('/suppliers?activeOnly=true')
+}
+
+export function listClients() {
+  return get<Client[]>('/clients?activeOnly=true')
+}
+
+export function listPurchases() {
+  return get<Purchase[]>('/purchases')
+}
+
+export function createPurchase(input: { supplierId: string; warehouseId: string }) {
+  return post<Purchase>('/purchases', input)
+}
+
+export function addPurchaseItem(purchaseId: string, input: { offerId: string; quantity: number }) {
+  return post(`/purchases/${purchaseId}/items`, input)
+}
+
+export function orderPurchase(purchaseId: string) {
+  return post<Purchase>(`/purchases/${purchaseId}/order`)
+}
+
+export function receivePurchase(purchaseId: string) {
+  return post<Purchase>(`/purchases/${purchaseId}/receive`)
+}
+
+export function listOrders() {
+  return get<Order[]>('/orders')
+}
+
+export function createOrder(input: { clientId?: string; warehouseId: string }) {
+  return post<Order>('/orders', input)
+}
+
+export function addOrderItem(
+  orderId: string,
+  input: { variantId: string; quantity: number; unitPrice: number; discount?: number },
+) {
+  return post(`/orders/${orderId}/items`, input)
+}
+
+export function confirmOrder(orderId: string) {
+  return post<Order>(`/orders/${orderId}/confirm`)
+}
+
+export function cancelOrder(orderId: string) {
+  return post<Order>(`/orders/${orderId}/cancel`)
+}
+
+export function dispatchOrder(orderId: string) {
+  return post<Order>(`/orders/${orderId}/dispatch`)
+}

@@ -6,6 +6,7 @@ type AuthResponse = {
 }
 
 export async function login(email: string, password: string) {
+  clearAccessToken()
   const response = await post<AuthResponse>('/auth/login', { email, password })
   saveAccessToken(response.accessToken)
 }
@@ -16,6 +17,7 @@ export async function refreshSession() {
 }
 
 export async function loginWithGoogle(idToken: string) {
+  clearAccessToken()
   const response = await post<AuthResponse>('/auth/google', { idToken })
   saveAccessToken(response.accessToken)
 }

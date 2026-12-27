@@ -1,0 +1,119 @@
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import { listProducts } from '../../lib/api/catalog'
+import {
+  addOrderItem,
+  cancelOrder,
+  confirmOrder,
+  createOrder,
+  dispatchOrder,
+  listClients,
+  listOrders,
+  listVariants,
+  listWarehouses,
+} from '../../lib/api/operations'
+import type { Client, Order, ProductVariant, Warehouse } from '../../lib/api/operations'
+
+export function OrdersPage() {
+  const [orders, setOrders] = useState<Order[]>([])
+  const [clients, setClients] = useState<Client[]>([])
+  const [warehouses, setWarehouses] = useState<Warehouse[]>([])
+  const [variants, setVariants] = useState<ProductVariant[]>([])
+  const [selectedOrder, setSelectedOrder] = useState('')
+  const [clientId, setClientId] = useState('')
+  const [warehouseId, setWarehouseId] = useState('')
+  const [variantId, setVariantId] = useState('')
+  const [quantity, setQuantity] = useState(1)
+  const [unitPrice, setUnitPrice] = useState(0)
+  const [error, setError] = useState<string | null>(null)
+
+  async function load() {
+    try {
+      const [nextOrders, nextClients, nextWarehouses, products] = await Promise.all([
+        listOrders(),
+        listClients(),
+        listWarehouses(),
+        listProducts(),
+      ])
+      const variantGroups = await Promise.all(products.map((product) => listVariants(product.id)))
+      setOrders(nextOrders)
+      setClients(nextClients)
+      setWarehouses(nextWarehouses)
+      setVariants(variantGroups.flat())
+      setClientId((current) => current || nextClients[0]?.id || '')
+      setWarehouseId((current) => current || nextWarehouses[0]?.id || '')
+      setVariantId((current) => current || variantGroups.flat()[0]?.id || '')
+    } catch {
+      setError('No hemos podido cargar los pedidos y sus referencias.')
+    }
+  }
+
+  useEffect(() => {
+    void load()
+  }, [])
+
+  async function create(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    try {
+      const order = await createOrder({ clientId: clientId || undefined, warehouseId })
+      setSelectedOrder(order.id)
+      await load()
+    } catch {
+      setError('No hemos podido crear el pedido.')
+    }
+  }
+
+  async function addLine(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    try {
+      await addOrderItem(selectedOrder, { variantId, quantity, unitPrice })
+      await load()
+    } catch {
+      setError('No hemos podido añadir la línea al pedido.')
+    }
+  }
+
+  async function changeStatus(action: 'confirm' | 'cancel' | 'dispatch') {
+    try {
+      if (action === 'confirm') await confirmOrder(selectedOrder)
+      if (action === 'cancel') await cancelOrder(selectedOrder)
+      if (action === 'dispatch') await dispatchOrder(selectedOrder)
+      await load()
+    } catch {
+      setError('La transición del pedido no es válida o no hay stock suficiente.')
+    }
+  }
+
+  const selected = orders.find((order) => order.id === selectedOrder)
+
+  return (
+    <section className="page-section">
+      <span className="eyebrow">Ventas</span>
+      <h1>Pedidos</h1>
+      <p className="muted">Prepara pedidos, reserva stock y registra el despacho.</p>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      <div className="catalog-layout">
+        <section className="dashboard-panel">
+          <div className="panel-heading"><div><span className="eyebrow">Nuevo pedido</span><h2>Crear documento</h2></div></div>
+          <form onSubmit={create}>
+            <div className="field"><label htmlFor="order-client">Cliente (opcional)</label><select id="order-client" value={clientId} onChange={(event) => setClientId(event.target.value)}><option value="">Sin cliente</option>{clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}</select></div>
+            <div className="field"><label htmlFor="order-warehouse">Almacén</label><select id="order-warehouse" required value={warehouseId} onChange={(event) => setWarehouseId(event.target.value)}><option value="">Selecciona almacén</option>{warehouses.map((warehouse) => <option key={warehouse.id} value={warehouse.id}>{warehouse.name}</option>)}</select></div>
+            <button className="button" type="submit" disabled={!warehouseId}>Crear pedido</button>
+          </form>
+          {selected && <form onSubmit={addLine}>
+            <hr className="panel-divider" />
+            <h2>Añadir línea</h2>
+            <div className="field"><label htmlFor="order-variant">Variante</label><select id="order-variant" required value={variantId} onChange={(event) => setVariantId(event.target.value)}><option value="">Selecciona variante</option>{variants.map((variant) => <option key={variant.id} value={variant.id}>{variant.product?.name ?? 'Producto'} · {variant.sku}</option>)}</select></div>
+            <div className="field"><label htmlFor="order-quantity">Cantidad</label><input id="order-quantity" type="number" min="1" required value={quantity} onChange={(event) => setQuantity(Number(event.target.value))} /></div>
+            <div className="field"><label htmlFor="order-price">Precio unitario</label><input id="order-price" type="number" min="0" step="0.01" required value={unitPrice} onChange={(event) => setUnitPrice(Number(event.target.value))} /></div>
+            <button className="button secondary" type="submit" disabled={!variantId}>Añadir línea</button>
+          </form>}
+        </section>
+        <section className="dashboard-panel">
+          <div className="panel-heading"><div><span className="eyebrow">Histórico</span><h2>{orders.length} pedidos</h2></div></div>
+          {orders.length ? <div className="activity-list">{orders.map((order) => <div className="activity-row" key={order.id}><div><strong>{order.client?.name ?? 'Sin cliente'} · #{order.id.slice(0, 8)}</strong><span>{order.warehouse?.name} · {order.status}</span></div><div className="quick-actions"><button className="button secondary" type="button" onClick={() => setSelectedOrder(order.id)}>Gestionar</button>{order.status === 'DRAFT' && <button className="button" type="button" onClick={() => { setSelectedOrder(order.id); void changeStatus('confirm') }}>Confirmar</button>}{order.status === 'CONFIRMED' && <button className="button" type="button" onClick={() => { setSelectedOrder(order.id); void changeStatus('dispatch') }}>Despachar</button>}{order.status === 'CONFIRMED' && <button className="button secondary" type="button" onClick={() => { setSelectedOrder(order.id); void changeStatus('cancel') }}>Cancelar</button>}</div></div>)}</div> : <p className="muted">Todavía no hay pedidos.</p>}
+        </section>
+      </div>
+    </section>
+  )
+}
