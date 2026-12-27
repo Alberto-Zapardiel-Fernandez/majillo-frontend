@@ -308,10 +308,28 @@ h2 {
 }
 
 .public-footer {
+  border-top: 1px solid var(--line);
   color: var(--muted);
   margin: 60px auto 0;
   max-width: 1180px;
   padding: 28px;
+  transition: border-color 280ms ease, color 280ms ease;
+  width: 100%;
+}
+
+.public-footer p {
+  margin-bottom: 0;
+}
+
+.auth-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.auth-shell .auth-page {
+  flex: 1;
+  min-height: 0;
 }
 
 .auth-page {

@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { login } from '../../lib/api/auth'
 import { ThemeToggle } from '../../components/theme/ThemeToggle'
+import { PublicFooter } from '../../components/layout/PublicFooter'
 
 export function LoginPage() {
   const navigate = useNavigate()
@@ -27,33 +28,36 @@ export function LoginPage() {
   }
 
   return (
-    <main className="auth-page">
-      <section className="auth-card">
-        <div className="auth-header">
-          <Link className="auth-back" to="/" aria-label="Volver a la página principal">
-            <span aria-hidden="true">←</span>
-            <span className="auth-back-label">Volver</span>
-          </Link>
-          <Link className="brand" to="/">Majillo</Link>
-          <ThemeToggle />
-        </div>
-        <h1>Iniciar sesión</h1>
-        <p className="muted">Accede a tu cuenta desde cualquier dispositivo.</p>
-        <form onSubmit={handleSubmit}>
-          <div className="field">
-            <label htmlFor="email">Email</label>
-            <input id="email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
+    <div className="auth-shell">
+      <main className="auth-page">
+        <section className="auth-card">
+          <div className="auth-header">
+            <Link className="auth-back" to="/" aria-label="Volver a la página principal">
+              <span aria-hidden="true">←</span>
+              <span className="auth-back-label">Volver</span>
+            </Link>
+            <Link className="brand" to="/">Majillo</Link>
+            <ThemeToggle />
           </div>
-          <div className="field">
-            <label htmlFor="password">Contraseña</label>
-            <input id="password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
-          </div>
-          {error && <p className="form-error" role="alert">{error}</p>}
-          <button className="button" type="submit" disabled={submitting}>
-            {submitting ? 'Entrando...' : 'Entrar'}
-          </button>
-        </form>
-      </section>
-    </main>
+          <h1>Iniciar sesión</h1>
+          <p className="muted">Accede a tu cuenta desde cualquier dispositivo.</p>
+          <form onSubmit={handleSubmit}>
+            <div className="field">
+              <label htmlFor="email">Email</label>
+              <input id="email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
+            </div>
+            <div className="field">
+              <label htmlFor="password">Contraseña</label>
+              <input id="password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+            </div>
+            {error && <p className="form-error" role="alert">{error}</p>}
+            <button className="button" type="submit" disabled={submitting}>
+              {submitting ? 'Entrando...' : 'Entrar'}
+            </button>
+          </form>
+        </section>
+      </main>
+      <PublicFooter />
+    </div>
   )
 }

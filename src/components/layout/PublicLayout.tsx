@@ -1,5 +1,6 @@
 import { Link, Outlet } from 'react-router-dom'
 import { ThemeToggle } from '../theme/ThemeToggle'
+import { PublicFooter } from './PublicFooter'
 
 export function PublicLayout() {
   return (
@@ -14,10 +15,7 @@ export function PublicLayout() {
         </nav>
       </header>
       <Outlet />
-      <footer className="public-footer" id="contacto">
-        <strong>Majillo</strong>
-        <p>Una marca que empieza con calma y crece con intención.</p>
-      </footer>
+      <PublicFooter id="contacto" />
     </div>
   )
 }
