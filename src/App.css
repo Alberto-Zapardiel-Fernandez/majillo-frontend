@@ -685,6 +685,10 @@ h2 {
   transition: color 280ms ease;
 }
 
+.auth-back.legal-back {
+  display: flex;
+}
+
 .auth-back:hover {
   color: var(--ink);
 }
