@@ -96,6 +96,14 @@ export type Order = {
   createdAt: string
 }
 
+export type OrderItem = {
+  id: string
+  quantity: number
+  unitPrice: number
+  discount: number
+  variant?: ProductVariant
+}
+
 export function listWarehouses() {
   return get<Warehouse[]>('/warehouses')
 }
@@ -259,6 +267,10 @@ export function addOrderItem(
   input: { variantId: string; quantity: number; unitPrice: number; discount?: number },
 ) {
   return post(`/orders/${orderId}/items`, input)
+}
+
+export function listOrderItems(orderId: string) {
+  return get<OrderItem[]>(`/orders/${orderId}/items`)
 }
 
 export function confirmOrder(orderId: string) {
