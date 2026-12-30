@@ -6,6 +6,7 @@ import {
   cancelOrder,
   confirmOrder,
   createOrder,
+  deleteOrderItem,
   dispatchOrder,
   listOrderItems,
   listClients,
@@ -102,9 +103,23 @@ export function OrdersPage() {
     } catch {
       setError('La transición del pedido no es válida o no hay stock suficiente.')
     }
+
   }
 
   const selected = orders.find((order) => order.id === selectedOrder)
+
+  async function removeLine(item: OrderItem) {
+    if (!selected || selected.status !== 'DRAFT') return
+    if (!window.confirm('¿Quieres quitar esta línea del pedido?')) return
+    try {
+      await deleteOrderItem(selected.id, item.id)
+      setSelectedOrderItems(await listOrderItems(selected.id))
+      await load()
+      showFeedback('success', 'Línea eliminada del pedido.')
+    } catch {
+      showFeedback('error', 'No se ha podido eliminar la línea del pedido.')
+    }
+  }
 
   return (
     <section className="page-section">
@@ -132,7 +147,7 @@ export function OrdersPage() {
         <section className="dashboard-panel">
           <div className="panel-heading"><div><span className="eyebrow">Histórico</span><h2>{orders.length} pedidos</h2></div></div>
           {orders.length ? <div className="activity-list">{orders.map((order) => <div className="activity-row" key={order.id}><div><strong>{order.client?.name ?? 'Sin cliente'} · #{order.id.slice(0, 8)}</strong><span>{order.warehouse?.name} · {order.status}</span></div><div className="quick-actions"><button className="button secondary" type="button" onClick={() => setSelectedOrder(order.id)}>Gestionar</button>{order.status === 'DRAFT' && <button className="button" type="button" onClick={() => { setSelectedOrder(order.id); void changeStatus('confirm') }}>Confirmar</button>}{order.status === 'CONFIRMED' && <button className="button" type="button" onClick={() => { setSelectedOrder(order.id); void changeStatus('dispatch') }}>Despachar</button>}{order.status === 'CONFIRMED' && <button className="button secondary" type="button" onClick={() => { setSelectedOrder(order.id); void changeStatus('cancel') }}>Cancelar</button>}</div></div>)}</div> : <p className="muted">Todavía no hay pedidos.</p>}
-          {selected && <div className="order-detail-panel"><div className="panel-heading"><div><span className="eyebrow">Pedido seleccionado</span><h3>Detalle de líneas</h3></div><span className="status-pill">{selected.status}</span></div>{selectedOrderItems.length ? selectedOrderItems.map((item) => <div className="activity-row" key={item.id}><span><strong>{item.variant?.product?.name ?? 'Producto'}</strong><small>{item.variant?.sku ?? 'Sin SKU'} · {item.quantity} ud.</small></span><strong>{(item.unitPrice * item.quantity).toFixed(2)} €</strong></div>) : <p className="muted">Todavía no hay líneas en este pedido.</p>}</div>}
+          {selected && <div className="order-detail-panel"><div className="panel-heading"><div><span className="eyebrow">Pedido seleccionado</span><h3>Detalle de líneas</h3></div><span className="status-pill">{selected.status}</span></div>{selectedOrderItems.length ? selectedOrderItems.map((item) => <div className="activity-row" key={item.id}><span><strong>{item.variant?.product?.name ?? 'Producto'}</strong><small>{item.variant?.sku ?? 'Sin SKU'} · {item.quantity} ud.</small></span><span className="quick-actions"><strong>{(item.unitPrice * item.quantity).toFixed(2)} €</strong>{selected.status === 'DRAFT' && <button className="icon-button danger" type="button" aria-label="Quitar línea del pedido" title="Quitar línea" onClick={() => void removeLine(item)}>×</button>}</span></div>) : <p className="muted">Todavía no hay líneas en este pedido.</p>}</div>}
         </section>
       </div>
     </section>

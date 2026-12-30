@@ -273,6 +273,10 @@ export function listOrderItems(orderId: string) {
   return get<OrderItem[]>(`/orders/${orderId}/items`)
 }
 
+export function deleteOrderItem(orderId: string, itemId: string) {
+  return del(`/orders/${orderId}/items/${itemId}`)
+}
+
 export function confirmOrder(orderId: string) {
   return post<Order>(`/orders/${orderId}/confirm`)
 }
