@@ -235,7 +235,7 @@ export function orderPurchase(purchaseId: string) {
 }
 
 export function receivePurchase(purchaseId: string, quantities?: Record<string, number>) {
-  return post<Purchase>(`/purchases/${purchaseId}/receive`, quantities)
+  return post<Purchase>(`/purchases/${purchaseId}/receive`, quantities ? { quantities } : undefined)
 }
 
 export function archivePurchase(purchaseId: string) {

@@ -18,6 +18,17 @@
     margin-left: 0;
   }
 
+  .admin-nav-group {
+    position: static;
+  }
+
+  .admin-nav-menu {
+    left: 20px;
+    right: 20px;
+    top: auto;
+    transform: none;
+  }
+
   .public-nav .theme-toggle,
   .admin-nav .theme-toggle {
     order: -1;

@@ -16,6 +16,10 @@ import { LegalPage } from './features/public/LegalPage'
 import { CookieConsent } from './components/privacy/CookieConsent'
 import { GoogleOAuthProvider } from '@react-oauth/google'
 import { FeedbackModal } from './components/feedback/FeedbackModal'
+import { BillingPage } from './features/admin/BillingPage'
+import { SupplierInvoicesPage } from './features/admin/SupplierInvoicesPage'
+import { ReturnsPage } from './features/admin/ReturnsPage'
+import { FiscalSettingsPage } from './features/admin/FiscalSettingsPage'
 import './App.css'
 
 function App() {
@@ -38,6 +42,10 @@ function App() {
           <Route path="suppliers" element={<SuppliersPage />} />
           <Route path="orders" element={<OrdersPage />} />
           <Route path="purchases" element={<PurchasesPage />} />
+          <Route path="billing" element={<BillingPage />} />
+          <Route path="supplier-invoices" element={<SupplierInvoicesPage />} />
+          <Route path="returns" element={<ReturnsPage />} />
+          <Route path="fiscal-settings" element={<FiscalSettingsPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
