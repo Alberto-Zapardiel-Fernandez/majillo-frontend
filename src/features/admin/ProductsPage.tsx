@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { useLocation } from 'react-router-dom'
 import {
   createProduct,
   downloadProductImportTemplate,
@@ -71,6 +72,7 @@ function emptyVariant(defaultWarehouseId = '', colorId = ''): VariantDraft {
 }
 
 export function ProductsPage() {
+  const location = useLocation()
   const [products, setProducts] = useState<Product[]>([])
   const [images, setImages] = useState<Record<string, ProductImage[]>>({})
   const [categories, setCategories] = useState<NamedOption[]>([])
@@ -99,6 +101,14 @@ export function ProductsPage() {
   const editorRef = useRef<HTMLDetailsElement>(null)
   const managementRef = useRef<HTMLDetailsElement>(null)
   const nameInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    const state = location.state as { prefill?: { name?: string; supplierSku?: string } } | null
+    if (!state?.prefill) return
+    setForm((current) => ({ ...current, name: state.prefill?.name ?? '', reference: state.prefill?.supplierSku ?? '' }))
+    setEditingId(null)
+    if (editorRef.current) editorRef.current.open = true
+  }, [location.state])
 
   function sortVariantDrafts(drafts: VariantDraft[]) {
     return [...drafts].sort((left, right) => {

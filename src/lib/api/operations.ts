@@ -67,11 +67,25 @@ export type InventoryMovement = {
 
 export type Purchase = {
   id: string
-  status: 'DRAFT' | 'ORDERED' | 'RECEIVED'
+  status: 'DRAFT' | 'ORDERED' | 'PARTIALLY_RECEIVED' | 'RECEIVED' | 'CANCELLED'
   supplier: Supplier
   warehouse: Warehouse
   orderedAt: string
   receivedAt?: string
+  archived: boolean
+}
+
+export type PurchaseItem = {
+  id: string
+  quantity: number
+  receivedQuantity: number
+  unitCost: number
+  offer?: SupplierOffer
+  variant?: ProductVariant
+  description?: string
+  supplierSku?: string
+  internalUse: boolean
+  createProduct: boolean
 }
 
 export type Order = {
@@ -195,16 +209,41 @@ export function createPurchase(input: { supplierId: string; warehouseId: string 
   return post<Purchase>('/purchases', input)
 }
 
-export function addPurchaseItem(purchaseId: string, input: { offerId: string; quantity: number }) {
-  return post(`/purchases/${purchaseId}/items`, input)
+export function addPurchaseItem(purchaseId: string, input: {
+  offerId?: string
+  variantId?: string
+  description?: string
+  supplierSku?: string
+  unitCost: number
+  quantity: number
+  internalUse: boolean
+  createProduct: boolean
+}) {
+  return post<PurchaseItem>(`/purchases/${purchaseId}/items`, input)
+}
+
+export function listPurchaseItems(purchaseId: string) {
+  return get<PurchaseItem[]>(`/purchases/${purchaseId}/items`)
+}
+
+export function deletePurchaseItem(purchaseId: string, itemId: string) {
+  return del(`/purchases/${purchaseId}/items/${itemId}`)
 }
 
 export function orderPurchase(purchaseId: string) {
   return post<Purchase>(`/purchases/${purchaseId}/order`)
 }
 
-export function receivePurchase(purchaseId: string) {
-  return post<Purchase>(`/purchases/${purchaseId}/receive`)
+export function receivePurchase(purchaseId: string, quantities?: Record<string, number>) {
+  return post<Purchase>(`/purchases/${purchaseId}/receive`, quantities)
+}
+
+export function archivePurchase(purchaseId: string) {
+  return post<Purchase>(`/purchases/${purchaseId}/archive`)
+}
+
+export function unarchivePurchase(purchaseId: string) {
+  return post<Purchase>(`/purchases/${purchaseId}/unarchive`)
 }
 
 export function listOrders() {
