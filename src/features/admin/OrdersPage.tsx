@@ -127,15 +127,12 @@ export function OrdersPage() {
             <div className="field"><label htmlFor="order-quantity">Cantidad</label><input id="order-quantity" type="number" min="1" required value={quantity} onChange={(event) => setQuantity(Number(event.target.value))} /></div>
             <div className="field"><label htmlFor="order-price">Precio unitario</label><input id="order-price" type="number" min="0" step="0.01" required value={unitPrice} onChange={(event) => setUnitPrice(Number(event.target.value))} /></div>
             <button className="button secondary" type="submit" disabled={savingLine || !variantId}>{savingLine ? 'Añadiendo...' : 'Añadir línea'}</button>
-            <div className="order-lines">
-              <h3>Líneas del pedido</h3>
-              {selectedOrderItems.length ? selectedOrderItems.map((item) => <div className="activity-row" key={item.id}><span><strong>{item.variant?.product?.name ?? 'Producto'}</strong><small>{item.variant?.sku ?? 'Sin SKU'} · {item.quantity} ud.</small></span><strong>{(item.unitPrice * item.quantity).toFixed(2)} €</strong></div>) : <p className="muted">Todavía no hay líneas en este pedido.</p>}
-            </div>
           </form>}
         </section>
         <section className="dashboard-panel">
           <div className="panel-heading"><div><span className="eyebrow">Histórico</span><h2>{orders.length} pedidos</h2></div></div>
           {orders.length ? <div className="activity-list">{orders.map((order) => <div className="activity-row" key={order.id}><div><strong>{order.client?.name ?? 'Sin cliente'} · #{order.id.slice(0, 8)}</strong><span>{order.warehouse?.name} · {order.status}</span></div><div className="quick-actions"><button className="button secondary" type="button" onClick={() => setSelectedOrder(order.id)}>Gestionar</button>{order.status === 'DRAFT' && <button className="button" type="button" onClick={() => { setSelectedOrder(order.id); void changeStatus('confirm') }}>Confirmar</button>}{order.status === 'CONFIRMED' && <button className="button" type="button" onClick={() => { setSelectedOrder(order.id); void changeStatus('dispatch') }}>Despachar</button>}{order.status === 'CONFIRMED' && <button className="button secondary" type="button" onClick={() => { setSelectedOrder(order.id); void changeStatus('cancel') }}>Cancelar</button>}</div></div>)}</div> : <p className="muted">Todavía no hay pedidos.</p>}
+          {selected && <div className="order-detail-panel"><div className="panel-heading"><div><span className="eyebrow">Pedido seleccionado</span><h3>Detalle de líneas</h3></div><span className="status-pill">{selected.status}</span></div>{selectedOrderItems.length ? selectedOrderItems.map((item) => <div className="activity-row" key={item.id}><span><strong>{item.variant?.product?.name ?? 'Producto'}</strong><small>{item.variant?.sku ?? 'Sin SKU'} · {item.quantity} ud.</small></span><strong>{(item.unitPrice * item.quantity).toFixed(2)} €</strong></div>) : <p className="muted">Todavía no hay líneas en este pedido.</p>}</div>}
         </section>
       </div>
     </section>
