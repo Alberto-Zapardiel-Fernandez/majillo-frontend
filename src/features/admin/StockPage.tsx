@@ -12,6 +12,7 @@ import {
   updateWarehouse,
 } from '../../lib/api/operations'
 import type { InventoryMovement, InventoryStock, ProductVariant, Warehouse } from '../../lib/api/operations'
+import { showFeedback } from '../../components/feedback/FeedbackModal'
 
 export function StockPage() {
   const [warehouses, setWarehouses] = useState<Warehouse[]>([])
@@ -80,6 +81,7 @@ export function StockPage() {
       setAddress('')
       setEditingWarehouseId(null)
       setSuccess(`Almacén "${warehouse.name}" ${editingWarehouseId ? 'actualizado' : 'creado'} correctamente.`)
+      showFeedback('success', `Almacén "${warehouse.name}" ${editingWarehouseId ? 'editado' : 'creado'} correctamente.`)
       await loadData()
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 409) {
@@ -100,8 +102,10 @@ export function StockPage() {
         reason,
       })
       await loadSelection()
+      showFeedback('success', 'Movimiento de stock registrado correctamente.')
     } catch {
       setError('No hemos podido ajustar el stock. Comprueba que el resultado no sea negativo.')
+      showFeedback('error', 'No hemos podido ajustar el stock. Comprueba que el resultado no sea negativo.')
     }
   }
 

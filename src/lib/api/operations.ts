@@ -11,9 +11,15 @@ export type Warehouse = {
 export type ProductVariant = {
   id: string
   sku: string
+  salePrice?: number
+  taxRate: number
+  stockMinimum: number
+  active: boolean
+  supplier?: Supplier
+  defaultWarehouse?: Warehouse
   product?: { id: string; name: string }
-  size?: { name: string }
-  color?: { name: string }
+  size?: { id?: string; code?: string; name: string }
+  color?: { id?: string; code?: string; name: string; hexCode?: string }
 }
 
 export type Supplier = {
@@ -124,6 +130,25 @@ export function deactivateSupplier(supplierId: string) {
 
 export function listVariants(productId: string) {
   return get<ProductVariant[]>(`/products/${productId}/variants`)
+}
+
+export function createVariant(input: {
+  productId: string
+  sizeId?: string
+  colorId?: string
+  sku: string
+  salePrice?: number
+  taxRate?: number
+  supplierId?: string
+  defaultWarehouseId?: string
+  stockMinimum?: number
+  active?: boolean
+}) {
+  return post<ProductVariant>('/variants', input)
+}
+
+export function updateVariant(variantId: string, input: Parameters<typeof createVariant>[0]) {
+  return put<ProductVariant>(`/variants/${variantId}`, input)
 }
 
 export function listSupplierOffers(variantId: string) {

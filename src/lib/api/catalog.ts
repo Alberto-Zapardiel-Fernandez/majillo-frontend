@@ -21,6 +21,8 @@ export type ProductImage = {
   id: string
   publicUrl: string
   altText?: string
+  colorId?: string
+  colorName?: string
   sortOrder: number
   primary: boolean
   mimeType: string
@@ -74,6 +76,14 @@ export function listBrands() {
   return get<NamedOption[]>('/brands')
 }
 
+export function listSizes() {
+  return get<SizeOption[]>('/sizes')
+}
+
+export function listColors() {
+  return get<ColorOption[]>('/colors')
+}
+
 export function createCategory(name: string) {
   return post<NamedOption>('/categories', { name })
 }
@@ -98,10 +108,6 @@ export function deleteBrand(id: string) {
   return del(`/brands/${id}`)
 }
 
-export function listSizes() {
-  return get<SizeOption[]>('/sizes')
-}
-
 export function createSize(code: string, name: string) {
   return post<SizeOption>('/sizes', { code, name })
 }
@@ -112,10 +118,6 @@ export function updateSize(id: string, code: string, name: string) {
 
 export function deleteSize(id: string) {
   return del(`/sizes/${id}`)
-}
-
-export function listColors() {
-  return get<ColorOption[]>('/colors')
 }
 
 export function createColor(code: string, name: string, hexCode?: string) {
@@ -130,8 +132,11 @@ export function deleteColor(id: string) {
   return del(`/colors/${id}`)
 }
 
-export function uploadProductImage(productId: string, file: File, altText: string) {
-  return uploadFile<ProductImage>(`/products/${productId}/images`, file, { altText })
+export function uploadProductImage(productId: string, file: File, altText: string, colorId?: string) {
+  return uploadFile<ProductImage>(`/products/${productId}/images`, file, {
+    altText,
+    ...(colorId ? { colorId } : {}),
+  })
 }
 
 export function importProducts(file: File) {

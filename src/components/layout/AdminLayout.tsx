@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, Outlet, useNavigate } from 'react-router-dom'
 import { logout, validateSession } from '../../lib/api/auth'
 import { ApiError, refreshAccessToken } from '../../lib/api/client'
-import { hasRole } from '../../lib/auth/session'
+import { getAccessToken, hasRole, isAccessTokenExpiringSoon } from '../../lib/auth/session'
+import { showFeedback } from '../feedback/FeedbackModal'
 import { ThemeToggle } from '../theme/ThemeToggle'
 import { PublicFooter } from './PublicFooter'
 
@@ -37,6 +38,21 @@ export function AdminLayout() {
     void verifySession()
     return () => {
       active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    const renewIfNeeded = () => {
+      if (!isAccessTokenExpiringSoon(getAccessToken(), 120)) return
+      void refreshAccessToken().catch(() => {
+        showFeedback('error', 'No se ha podido renovar la sesión. Guarda tu trabajo y vuelve a iniciar sesión.')
+      })
+    }
+    const interval = window.setInterval(renewIfNeeded, 60_000)
+    window.addEventListener('focus', renewIfNeeded)
+    return () => {
+      window.clearInterval(interval)
+      window.removeEventListener('focus', renewIfNeeded)
     }
   }, [])
 

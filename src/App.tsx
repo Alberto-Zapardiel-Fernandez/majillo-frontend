@@ -15,6 +15,7 @@ import { AboutPage } from './features/public/AboutPage'
 import { LegalPage } from './features/public/LegalPage'
 import { CookieConsent } from './components/privacy/CookieConsent'
 import { GoogleOAuthProvider } from '@react-oauth/google'
+import { FeedbackModal } from './components/feedback/FeedbackModal'
 import './App.css'
 
 function App() {
@@ -41,6 +42,7 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <CookieConsent />
+      <FeedbackModal />
     </>
   )
 
