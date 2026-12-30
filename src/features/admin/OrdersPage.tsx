@@ -7,12 +7,13 @@ import {
   confirmOrder,
   createOrder,
   dispatchOrder,
+  listOrderItems,
   listClients,
   listOrders,
   listVariants,
   listWarehouses,
 } from '../../lib/api/operations'
-import type { Client, Order, ProductVariant, Warehouse } from '../../lib/api/operations'
+import type { Client, Order, OrderItem, ProductVariant, Warehouse } from '../../lib/api/operations'
 import { showFeedback } from '../../components/feedback/FeedbackModal'
 
 export function OrdersPage() {
@@ -28,6 +29,7 @@ export function OrdersPage() {
   const [unitPrice, setUnitPrice] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [savingLine, setSavingLine] = useState(false)
+  const [selectedOrderItems, setSelectedOrderItems] = useState<OrderItem[]>([])
 
   async function load() {
     try {
@@ -54,6 +56,16 @@ export function OrdersPage() {
     void load()
   }, [])
 
+  useEffect(() => {
+    if (!selectedOrder) {
+      setSelectedOrderItems([])
+      return
+    }
+    void listOrderItems(selectedOrder)
+      .then(setSelectedOrderItems)
+      .catch(() => setError('No hemos podido cargar las líneas del pedido seleccionado.'))
+  }, [selectedOrder])
+
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     try {
@@ -71,6 +83,7 @@ export function OrdersPage() {
       setSavingLine(true)
       await addOrderItem(selectedOrder, { variantId, quantity, unitPrice })
       await load()
+      setSelectedOrderItems(await listOrderItems(selectedOrder))
       showFeedback('success', 'Línea añadida al pedido.')
     } catch {
       setError('No hemos podido añadir la línea al pedido.')
@@ -114,6 +127,10 @@ export function OrdersPage() {
             <div className="field"><label htmlFor="order-quantity">Cantidad</label><input id="order-quantity" type="number" min="1" required value={quantity} onChange={(event) => setQuantity(Number(event.target.value))} /></div>
             <div className="field"><label htmlFor="order-price">Precio unitario</label><input id="order-price" type="number" min="0" step="0.01" required value={unitPrice} onChange={(event) => setUnitPrice(Number(event.target.value))} /></div>
             <button className="button secondary" type="submit" disabled={savingLine || !variantId}>{savingLine ? 'Añadiendo...' : 'Añadir línea'}</button>
+            <div className="order-lines">
+              <h3>Líneas del pedido</h3>
+              {selectedOrderItems.length ? selectedOrderItems.map((item) => <div className="activity-row" key={item.id}><span><strong>{item.variant?.product?.name ?? 'Producto'}</strong><small>{item.variant?.sku ?? 'Sin SKU'} · {item.quantity} ud.</small></span><strong>{(item.unitPrice * item.quantity).toFixed(2)} €</strong></div>) : <p className="muted">Todavía no hay líneas en este pedido.</p>}
+            </div>
           </form>}
         </section>
         <section className="dashboard-panel">
