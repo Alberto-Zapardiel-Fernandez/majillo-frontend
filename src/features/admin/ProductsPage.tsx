@@ -333,12 +333,12 @@ export function ProductsPage() {
           const saveVariant = variant.id ? updateVariant(variant.id, input) : createVariant(input)
           return saveVariant.then(async (savedVariant) => {
             const initialStock = Number(variant.initialStock || 0)
-            if (!variant.id && initialStock > 0) {
+            if (initialStock > 0 && input.defaultWarehouseId) {
               await adjustStock({
                 warehouseId: input.defaultWarehouseId ?? form.defaultWarehouseId,
                 variantId: savedVariant.id,
                 delta: initialStock,
-                reason: 'INITIAL_PRODUCT_STOCK',
+                reason: variant.id ? 'PRODUCT_STOCK_ADJUSTMENT' : 'INITIAL_PRODUCT_STOCK',
               })
             }
             const imageKey = variant.colorId || `variant:${savedVariant.id}`
@@ -465,7 +465,7 @@ export function ProductsPage() {
                 <label className="variant-cell"><span>IVA (%)</span><input aria-label={`IVA de variante ${index + 1}`} type="number" min="0" max="100" step="0.01" value={variant.taxRate} onChange={(event) => setVariantDrafts((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, taxRate: event.target.value } : item))} /></label>
                 <label className="variant-cell"><span>Proveedor informativo</span><select aria-label={`Proveedor de variante ${index + 1}`} value={variant.supplierId} onChange={(event) => setVariantDrafts((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, supplierId: event.target.value } : item))}><option value="">Sin asignar</option>{suppliers.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
                 <label className="variant-cell"><span>Almacén</span><select aria-label={`Almacén de variante ${index + 1}`} required value={variant.defaultWarehouseId || form.defaultWarehouseId} onChange={(event) => setVariantDrafts((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, defaultWarehouseId: event.target.value } : item))}><option value="">Seleccionar</option>{warehouses.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-                <label className="variant-cell"><span>Stock inicial</span><input aria-label={`Stock inicial de variante ${index + 1}`} type="number" min="0" value={variant.initialStock} onChange={(event) => setVariantDrafts((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, initialStock: event.target.value } : item))} /></label>
+                <label className="variant-cell"><span>{variant.id ? 'Añadir stock' : 'Stock inicial'}</span><input aria-label={`${variant.id ? 'Añadir stock' : 'Stock inicial'} de variante ${index + 1}`} type="number" min="0" value={variant.initialStock} onChange={(event) => setVariantDrafts((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, initialStock: event.target.value } : item))} /></label>
                 <label className="variant-cell"><span>Stock mínimo</span><input aria-label={`Stock mínimo de variante ${index + 1}`} type="number" min="0" value={variant.stockMinimum} onChange={(event) => setVariantDrafts((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, stockMinimum: event.target.value } : item))} /></label>
                 <label className="variant-cell variant-image-cell"><span>Imagen de esta variante</span><input aria-label={`Imagen de variante ${index + 1}`} type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setVariantDrafts((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, imageFile: event.target.files?.[0] } : item))} /><small>Se reutiliza por color</small></label>
                 <button className="button danger-button variant-remove" type="button" disabled={variantDrafts.length === 1 && !variant.id} onClick={() => void removeVariant(variant, index)}>{variant.id ? 'Desactivar' : 'Quitar'}</button>
