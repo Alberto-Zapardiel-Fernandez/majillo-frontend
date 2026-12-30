@@ -19,6 +19,8 @@ export function BillingPage() {
   const [loading, setLoading] = useState(true)
   const [seriesId, setSeriesId] = useState('')
   const [reason, setReason] = useState('')
+  const [rectificationMode, setRectificationMode] = useState<'DIFFERENCE' | 'PARTIAL'>('DIFFERENCE')
+  const [rectificationQuantities, setRectificationQuantities] = useState<Record<string, number>>({})
   const [submitting, setSubmitting] = useState(false)
   const [series, setSeries] = useState<InvoiceSeries[]>([])
   const [orders, setOrders] = useState<Order[]>([])
@@ -74,7 +76,12 @@ export function BillingPage() {
       setSubmitting(true)
       await rectifyInvoice(selected.id, seriesId.trim(), {
         reason: reason.trim(),
-        mode: 'DIFFERENCE',
+        mode: rectificationMode,
+        lines: rectificationMode === 'PARTIAL'
+          ? selected.items
+              .map((item) => ({ invoiceItemId: item.id, quantity: rectificationQuantities[item.id] ?? 0 }))
+              .filter((line) => line.quantity > 0)
+          : undefined,
       })
       setReason('')
       setSeriesId('')
@@ -129,7 +136,7 @@ export function BillingPage() {
       {selected && <aside className="dashboard-panel fiscal-detail">
         <div className="panel-heading"><div><span className="eyebrow">Detalle</span><h2>Factura #{selected.number}</h2></div><span><button className="button secondary print-button" type="button" onClick={() => window.print()}>Guardar PDF</button><button className="icon-button" type="button" aria-label="Cerrar detalle" onClick={() => setSelected(null)}>×</button></span></div>
         <div className="detail-grid"><span>Base imponible<strong>{(selected.total - selected.taxTotal).toFixed(2)} €</strong></span><span>Impuestos<strong>{selected.taxTotal.toFixed(2)} €</strong></span><span>Total<strong>{selected.total.toFixed(2)} €</strong></span><span>Territorio<strong>{selected.fiscalTerritory}</strong></span></div>
-        {selected.status === 'ISSUED' && <div className="fiscal-action-box"><h3>Crear rectificativa</h3><p className="field-help">La factura original no se modifica. Indica la serie fiscal y el motivo.</p><div className="form-grid"><label className="field"><span>Serie de rectificativa</span><input value={seriesId} onChange={(event) => setSeriesId(event.target.value)} placeholder="UUID de la serie" /></label><label className="field"><span>Motivo</span><input value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Motivo obligatorio" /></label><button className="button" type="button" disabled={submitting || !seriesId.trim() || !reason.trim()} onClick={() => void submitRectification()}>{submitting ? 'Creando...' : 'Crear rectificativa'}</button></div></div>}
+        {selected.status === 'ISSUED' && <div className="fiscal-action-box"><h3>Crear rectificativa</h3><p className="field-help">La factura original no se modifica. Indica la serie fiscal y el motivo.</p><div className="form-grid"><label className="field"><span>Serie de rectificativa</span><select value={seriesId} onChange={(event) => setSeriesId(event.target.value)}><option value="">Selecciona una serie</option>{series.filter((item) => item.active).map((item) => <option key={item.id} value={item.id}>{item.code}</option>)}</select></label><label className="field"><span>Tipo</span><select value={rectificationMode} onChange={(event) => setRectificationMode(event.target.value as 'DIFFERENCE' | 'PARTIAL')}><option value="DIFFERENCE">Diferencia total</option><option value="PARTIAL">Parcial por líneas</option></select></label><label className="field form-field-wide"><span>Motivo</span><input value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Motivo obligatorio" /></label>{rectificationMode === 'PARTIAL' && <div className="line-editor form-field-wide">{selected.items.map((item) => <label className="inline-form" key={item.id}><span>{item.description} · máximo {item.quantity}</span><input type="number" min="0" max={item.quantity} value={rectificationQuantities[item.id] ?? 0} onChange={(event) => setRectificationQuantities((current) => ({ ...current, [item.id]: Number(event.target.value) }))} /></label>)}</div>}<button className="button form-field-wide" type="button" disabled={submitting || !seriesId.trim() || !reason.trim()} onClick={() => void submitRectification()}>{submitting ? 'Creando...' : 'Crear rectificativa'}</button></div></div>}
       </aside>}
     </section>
   )
