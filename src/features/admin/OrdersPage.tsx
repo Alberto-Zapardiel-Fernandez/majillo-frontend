@@ -31,6 +31,7 @@ export function OrdersPage() {
   const [error, setError] = useState<string | null>(null)
   const [savingLine, setSavingLine] = useState(false)
   const [selectedOrderItems, setSelectedOrderItems] = useState<OrderItem[]>([])
+  const [pendingRemoval, setPendingRemoval] = useState<OrderItem | null>(null)
 
   async function load() {
     try {
@@ -110,14 +111,20 @@ export function OrdersPage() {
 
   async function removeLine(item: OrderItem) {
     if (!selected || selected.status !== 'DRAFT') return
-    if (!window.confirm('¿Quieres quitar esta línea del pedido?')) return
+    setPendingRemoval(item)
+  }
+
+  async function confirmRemoveLine() {
+    if (!selected || !pendingRemoval) return
     try {
-      await deleteOrderItem(selected.id, item.id)
+      await deleteOrderItem(selected.id, pendingRemoval.id)
       setSelectedOrderItems(await listOrderItems(selected.id))
       await load()
       showFeedback('success', 'Línea eliminada del pedido.')
     } catch {
       showFeedback('error', 'No se ha podido eliminar la línea del pedido.')
+    } finally {
+      setPendingRemoval(null)
     }
   }
 
@@ -150,6 +157,7 @@ export function OrdersPage() {
           {selected && <div className="order-detail-panel"><div className="panel-heading"><div><span className="eyebrow">Pedido seleccionado</span><h3>Detalle de líneas</h3></div><span className="status-pill">{selected.status}</span></div>{selectedOrderItems.length ? selectedOrderItems.map((item) => <div className="activity-row" key={item.id}><span><strong>{item.variant?.product?.name ?? 'Producto'}</strong><small>{item.variant?.sku ?? 'Sin SKU'} · {item.quantity} ud.</small></span><span className="quick-actions"><strong>{(item.unitPrice * item.quantity).toFixed(2)} €</strong>{selected.status === 'DRAFT' && <button className="icon-button danger" type="button" aria-label="Quitar línea del pedido" title="Quitar línea" onClick={() => void removeLine(item)}>×</button>}</span></div>) : <p className="muted">Todavía no hay líneas en este pedido.</p>}</div>}
         </section>
       </div>
+      {pendingRemoval && <div className="feedback-backdrop" role="presentation"><section className="feedback-modal feedback-info" role="dialog" aria-modal="true" aria-labelledby="remove-line-title"><span className="eyebrow">Confirmar acción</span><h2 id="remove-line-title">¿Quieres quitar esta línea del pedido?</h2><p className="muted">{pendingRemoval.variant?.product?.name ?? 'Producto'} · {pendingRemoval.quantity} ud.</p><div className="quick-actions"><button className="button secondary" type="button" onClick={() => setPendingRemoval(null)}>Cancelar</button><button className="button" type="button" onClick={() => void confirmRemoveLine()}>Quitar línea</button></div></section></div>}
     </section>
   )
 }
