@@ -8,6 +8,7 @@ import {
   createOrder,
   deleteOrderItem,
   dispatchOrder,
+  getStock,
   listOrderItems,
   listClients,
   listOrders,
@@ -22,6 +23,8 @@ export function OrdersPage() {
   const [clients, setClients] = useState<Client[]>([])
   const [warehouses, setWarehouses] = useState<Warehouse[]>([])
   const [variants, setVariants] = useState<ProductVariant[]>([])
+  const [variantStock, setVariantStock] = useState<Record<string, number>>({})
+  const [productId, setProductId] = useState('')
   const [selectedOrder, setSelectedOrder] = useState('')
   const [clientId, setClientId] = useState('')
   const [warehouseId, setWarehouseId] = useState('')
@@ -49,6 +52,7 @@ export function OrdersPage() {
       setClientId((current) => current || nextClients[0]?.id || '')
       setWarehouseId((current) => current || nextWarehouses[0]?.id || '')
       setVariantId((current) => current || variantGroups.flat()[0]?.id || '')
+      setProductId((current) => current || variantGroups.flat()[0]?.product?.id || '')
     } catch {
       setError('No hemos podido cargar los pedidos y sus referencias.')
     }
@@ -59,6 +63,27 @@ export function OrdersPage() {
   }, [])
 
   useEffect(() => {
+    if (!warehouseId || !variants.length) return
+    void Promise.all(variants.map(async (variant) => {
+      try {
+        const stock = await getStock(warehouseId, variant.id)
+        return [variant.id, stock.quantity] as const
+      } catch {
+        return [variant.id, 0] as const
+      }
+    })).then((entries) => setVariantStock(Object.fromEntries(entries)))
+  }, [warehouseId, variants])
+
+  const productsWithVariants = variants
+    .filter((variant) => variant.product?.id)
+    .reduce<Array<{ id: string; name: string }>>((items, variant) => {
+      const product = variant.product
+      if (product && !items.some((item) => item.id === product.id)) items.push({ id: product.id, name: product.name })
+      return items
+    }, [])
+  const availableVariants = variants.filter((variant) => variant.product?.id === productId && (variantStock[variant.id] ?? 0) > 0)
+
+  useEffect(() => {
     if (!selectedOrder) {
       setSelectedOrderItems([])
       return
@@ -67,6 +92,10 @@ export function OrdersPage() {
       .then(setSelectedOrderItems)
       .catch(() => setError('No hemos podido cargar las líneas del pedido seleccionado.'))
   }, [selectedOrder])
+
+  useEffect(() => {
+    if (!availableVariants.some((variant) => variant.id === variantId)) setVariantId(availableVariants[0]?.id ?? '')
+  }, [productId, variantStock, variants])
 
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -145,7 +174,8 @@ export function OrdersPage() {
           {selected && <form onSubmit={addLine}>
             <hr className="panel-divider" />
             <h2>Añadir línea</h2>
-            <div className="field"><label htmlFor="order-variant">Variante</label><select id="order-variant" required value={variantId} onChange={(event) => setVariantId(event.target.value)}><option value="">Selecciona variante</option>{variants.map((variant) => <option key={variant.id} value={variant.id}>{variant.product?.name ?? 'Producto'} · {variant.sku}</option>)}</select></div>
+            <div className="field"><label htmlFor="order-product">Producto</label><select id="order-product" required value={productId} onChange={(event) => setProductId(event.target.value)}><option value="">Selecciona producto</option>{productsWithVariants.map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}</select></div>
+            <div className="field"><label htmlFor="order-variant">Variante disponible</label><select id="order-variant" required value={variantId} onChange={(event) => setVariantId(event.target.value)}><option value="">Selecciona variante</option>{availableVariants.map((variant) => <option key={variant.id} value={variant.id}>{variant.sku} · {variantStock[variant.id]} ud. disponibles</option>)}</select></div>
             <div className="field"><label htmlFor="order-quantity">Cantidad</label><input id="order-quantity" type="number" min="1" required value={quantity} onChange={(event) => setQuantity(Number(event.target.value))} /></div>
             <div className="field"><label htmlFor="order-price">Precio unitario</label><input id="order-price" type="number" min="0" step="0.01" required value={unitPrice} onChange={(event) => setUnitPrice(Number(event.target.value))} /></div>
             <button className="button secondary" type="submit" disabled={savingLine || !variantId}>{savingLine ? 'Añadiendo...' : 'Añadir línea'}</button>
