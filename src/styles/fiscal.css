@@ -64,6 +64,13 @@
 .attachment-row { align-items: center; display: flex; justify-content: space-between; gap: .75rem; }
 .form-field-wide { grid-column: 1 / -1; }
 
+@media print {
+  body * { visibility: hidden; }
+  .fiscal-detail, .fiscal-detail * { visibility: visible; }
+  .fiscal-detail { border: 0; box-shadow: none; left: 0; margin: 0; padding: 0; position: absolute; top: 0; width: 100%; }
+  .fiscal-detail .icon-button, .fiscal-detail .print-button, .fiscal-action-box { display: none; }
+}
+
 @media (max-width: 900px) {
   .fiscal-workspace { grid-template-columns: 1fr; }
   .fiscal-settings-grid { grid-template-columns: 1fr; }

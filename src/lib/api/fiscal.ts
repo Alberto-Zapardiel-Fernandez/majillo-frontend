@@ -123,6 +123,12 @@ export function listInvoices() {
   return get<Invoice[]>('/invoices')
 }
 
+export function issueInvoice(seriesId: string, orderId: string) {
+  return post<Invoice>(
+    `/invoices?seriesId=${encodeURIComponent(seriesId)}&orderId=${encodeURIComponent(orderId)}`,
+  )
+}
+
 export function listTaxRates() {
   return get<TaxRate[]>('/tax-rates')
 }

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { listInvoices, rectifyInvoice } from '../../lib/api/fiscal'
-import type { Invoice } from '../../lib/api/fiscal'
+import { issueInvoice, listInvoiceSeries, listInvoices, rectifyInvoice } from '../../lib/api/fiscal'
+import type { Invoice, InvoiceSeries } from '../../lib/api/fiscal'
+import { listOrders } from '../../lib/api/operations'
+import type { Order } from '../../lib/api/operations'
 import { showFeedback } from '../../components/feedback/FeedbackModal'
 
 const invoiceStatus: Record<string, string> = {
@@ -18,15 +20,42 @@ export function BillingPage() {
   const [seriesId, setSeriesId] = useState('')
   const [reason, setReason] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [series, setSeries] = useState<InvoiceSeries[]>([])
+  const [orders, setOrders] = useState<Order[]>([])
+  const [issueSeriesId, setIssueSeriesId] = useState('')
+  const [issueOrderId, setIssueOrderId] = useState('')
 
   async function load() {
     try {
       setLoading(true)
-      setInvoices(await listInvoices())
+      const [loadedInvoices, loadedSeries, loadedOrders] = await Promise.all([
+        listInvoices(),
+        listInvoiceSeries(),
+        listOrders(),
+      ])
+      setInvoices(loadedInvoices)
+      setSeries(loadedSeries.filter((item) => item.active))
+      setOrders(loadedOrders.filter((order) => order.status === 'FULFILLED'))
     } catch {
       showFeedback('error', 'No se han podido cargar las facturas emitidas.')
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function submitInvoice() {
+    if (!issueSeriesId || !issueOrderId) return
+    try {
+      setSubmitting(true)
+      const invoice = await issueInvoice(issueSeriesId, issueOrderId)
+      setSelected(invoice)
+      setIssueOrderId('')
+      await load()
+      showFeedback('success', 'Factura emitida correctamente.')
+    } catch {
+      showFeedback('error', 'No se ha podido emitir la factura. Comprueba el pedido y la serie.')
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -63,6 +92,14 @@ export function BillingPage() {
       <span className="eyebrow">Fiscalidad</span>
       <h1>Facturas emitidas</h1>
       <p className="muted">Consulta facturas inmutables y genera rectificativas sin alterar el histórico.</p>
+      <section className="dashboard-panel fiscal-panel invoice-issue-panel">
+        <div className="panel-heading"><div><span className="eyebrow">Nueva factura</span><h2>Emitir factura de pedido servido</h2></div></div>
+        <div className="form-grid">
+          <label className="field"><span>Pedido servido</span><select value={issueOrderId} onChange={(event) => setIssueOrderId(event.target.value)}><option value="">Selecciona un pedido</option>{orders.map((order) => <option key={order.id} value={order.id}>#{order.id.slice(0, 8)} · {order.client?.name ?? 'Cliente sin registrar'}</option>)}</select></label>
+          <label className="field"><span>Serie fiscal</span><select value={issueSeriesId} onChange={(event) => setIssueSeriesId(event.target.value)}><option value="">Selecciona una serie</option>{series.map((item) => <option key={item.id} value={item.id}>{item.code} · siguiente {item.nextNumber}</option>)}</select></label>
+          <button className="button form-field-wide" type="button" disabled={submitting || !issueOrderId || !issueSeriesId} onClick={() => void submitInvoice()}>{submitting ? 'Emitiendo...' : 'Emitir factura'}</button>
+        </div>
+      </section>
       <div className="stats-grid fiscal-stats">
         <article className="stat-card"><span>Total documentos</span><strong>{invoices.length}</strong></article>
         <article className="stat-card"><span>Emitidas</span><strong>{invoices.filter((invoice) => invoice.status === 'ISSUED').length}</strong></article>
@@ -90,7 +127,7 @@ export function BillingPage() {
         ) : <p className="empty-state">No hay facturas que coincidan con los filtros.</p>}
       </section>
       {selected && <aside className="dashboard-panel fiscal-detail">
-        <div className="panel-heading"><div><span className="eyebrow">Detalle</span><h2>Factura #{selected.number}</h2></div><button className="icon-button" type="button" aria-label="Cerrar detalle" onClick={() => setSelected(null)}>×</button></div>
+        <div className="panel-heading"><div><span className="eyebrow">Detalle</span><h2>Factura #{selected.number}</h2></div><span><button className="button secondary print-button" type="button" onClick={() => window.print()}>Guardar PDF</button><button className="icon-button" type="button" aria-label="Cerrar detalle" onClick={() => setSelected(null)}>×</button></span></div>
         <div className="detail-grid"><span>Base imponible<strong>{(selected.total - selected.taxTotal).toFixed(2)} €</strong></span><span>Impuestos<strong>{selected.taxTotal.toFixed(2)} €</strong></span><span>Total<strong>{selected.total.toFixed(2)} €</strong></span><span>Territorio<strong>{selected.fiscalTerritory}</strong></span></div>
         {selected.status === 'ISSUED' && <div className="fiscal-action-box"><h3>Crear rectificativa</h3><p className="field-help">La factura original no se modifica. Indica la serie fiscal y el motivo.</p><div className="form-grid"><label className="field"><span>Serie de rectificativa</span><input value={seriesId} onChange={(event) => setSeriesId(event.target.value)} placeholder="UUID de la serie" /></label><label className="field"><span>Motivo</span><input value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Motivo obligatorio" /></label><button className="button" type="button" disabled={submitting || !seriesId.trim() || !reason.trim()} onClick={() => void submitRectification()}>{submitting ? 'Creando...' : 'Crear rectificativa'}</button></div></div>}
       </aside>}
