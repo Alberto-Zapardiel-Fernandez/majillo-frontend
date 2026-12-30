@@ -3,7 +3,10 @@ import { issueInvoice, listInvoiceSeries, listInvoices, rectifyInvoice } from '.
 import type { Invoice, InvoiceSeries } from '../../lib/api/fiscal'
 import { listOrders } from '../../lib/api/operations'
 import type { Order } from '../../lib/api/operations'
+import { getCompanySettings } from '../../lib/api/company'
+import type { CompanySettings } from '../../lib/api/company'
 import { showFeedback } from '../../components/feedback/FeedbackModal'
+import { ApiError } from '../../lib/api/client'
 
 const invoiceStatus: Record<string, string> = {
   DRAFT: 'Borrador',
@@ -26,20 +29,29 @@ export function BillingPage() {
   const [orders, setOrders] = useState<Order[]>([])
   const [issueSeriesId, setIssueSeriesId] = useState('')
   const [issueOrderId, setIssueOrderId] = useState('')
+  const [company, setCompany] = useState<CompanySettings | null>(null)
 
   async function load() {
     try {
       setLoading(true)
-      const [loadedInvoices, loadedSeries, loadedOrders] = await Promise.all([
+      const [loadedInvoices, loadedSeries, loadedOrders, loadedCompany] = await Promise.all([
         listInvoices(),
         listInvoiceSeries(),
         listOrders(),
+        getCompanySettings(),
       ])
       setInvoices(loadedInvoices)
       setSeries(loadedSeries.filter((item) => item.active))
       setOrders(loadedOrders.filter((order) => order.status === 'FULFILLED'))
-    } catch {
-      showFeedback('error', 'No se han podido cargar las facturas emitidas.')
+      setCompany(loadedCompany)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        showFeedback('error', 'La sesión ha caducado o no es válida. Vuelve a iniciar sesión.')
+      } else if (error instanceof ApiError) {
+        showFeedback('error', `No se han podido cargar las facturas emitidas (${error.status}). ${error.message}`)
+      } else {
+        showFeedback('error', 'No se han podido cargar las facturas emitidas. Revisa el backend y vuelve a intentarlo.')
+      }
     } finally {
       setLoading(false)
     }
@@ -69,6 +81,7 @@ export function BillingPage() {
     const text = `${invoice.number} ${invoice.recipientName ?? ''} ${invoice.recipientCompanyName ?? ''}`.toLowerCase()
     return text.includes(query.trim().toLowerCase()) && (status === 'ALL' || invoice.status === status)
   }), [invoices, query, status])
+  const documentLabel = filtered.length === 1 ? 'documento' : 'documentos'
 
   async function submitRectification() {
     if (!selected || !seriesId.trim() || !reason.trim()) return
@@ -113,9 +126,11 @@ export function BillingPage() {
         <article className="stat-card"><span>Importe emitido</span><strong>{invoices.filter((invoice) => invoice.status === 'ISSUED').reduce((sum, invoice) => sum + invoice.total, 0).toFixed(2)} €</strong></article>
       </div>
       <section className="dashboard-panel fiscal-panel">
-        <div className="panel-heading"><div><span className="eyebrow">Registro fiscal</span><h2>{filtered.length} documentos</h2></div></div>
+        <div className="panel-heading"><div><span className="eyebrow">Registro fiscal</span><h2>{filtered.length} {documentLabel}</h2></div></div>
         <div className="fiscal-toolbar">
+          <label className="fiscal-search"><span>Buscar facturas emitidas</span>
           <input aria-label="Buscar facturas" placeholder="Buscar número o cliente" value={query} onChange={(event) => setQuery(event.target.value)} />
+          </label>
           <select aria-label="Filtrar facturas por estado" value={status} onChange={(event) => setStatus(event.target.value)}>
             <option value="ALL">Todos los estados</option>
             {Object.entries(invoiceStatus).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -134,8 +149,17 @@ export function BillingPage() {
         ) : <p className="empty-state">No hay facturas que coincidan con los filtros.</p>}
       </section>
       {selected && <aside className="dashboard-panel fiscal-detail">
-        <div className="panel-heading"><div><span className="eyebrow">Detalle</span><h2>Factura #{selected.number}</h2></div><span><button className="button secondary print-button" type="button" onClick={() => window.print()}>Guardar PDF</button><button className="icon-button" type="button" aria-label="Cerrar detalle" onClick={() => setSelected(null)}>×</button></span></div>
-        <div className="detail-grid"><span>Base imponible<strong>{(selected.total - selected.taxTotal).toFixed(2)} €</strong></span><span>Impuestos<strong>{selected.taxTotal.toFixed(2)} €</strong></span><span>Total<strong>{selected.total.toFixed(2)} €</strong></span><span>Territorio<strong>{selected.fiscalTerritory}</strong></span></div>
+        <div className="panel-heading"><div><span className="eyebrow">Detalle</span><h2>Factura #{selected.number}</h2></div><span className="invoice-detail-actions"><button className="button secondary print-button" type="button" onClick={() => window.print()}>Guardar PDF</button><button className="icon-button" type="button" aria-label="Cerrar detalle" onClick={() => setSelected(null)}>×</button></span></div>
+        <div className="invoice-document-header">
+          {company?.logoPath && <img className="invoice-logo" src={company.logoPath} alt={`Logo de ${company.tradeName}`} />}
+          <div className="invoice-parties">
+            <div><span className="eyebrow">Emisor</span><strong>{selected.issuerLegalName || company?.legalName || 'Sin razón social'}</strong><span>{company?.tradeName}</span><span>NIF/CIF: {selected.issuerTaxIdentifier || company?.taxIdentifier || '—'}</span><span>{selected.issuerAddress || company?.address || 'Dirección fiscal pendiente'}</span><span>{company?.email || ''}{company?.phone ? ` · ${company.phone}` : ''}</span></div>
+            <div><span className="eyebrow">Destinatario</span><strong>{selected.recipientCompanyName || selected.recipientName || 'Sin destinatario'}</strong><span>{selected.recipientName && selected.recipientCompanyName ? selected.recipientName : ''}</span><span>NIF/CIF: {selected.recipientTaxIdentifier || '—'}</span><span>{selected.recipientAddress || 'Dirección no informada'}</span></div>
+          </div>
+        </div>
+        <div className="invoice-header-grid"><span>Número<strong>#{selected.number}</strong></span><span>Estado<strong>{invoiceStatus[selected.status]}</strong></span><span>Fecha de emisión<strong>{selected.issuedAt ? new Date(selected.issuedAt).toLocaleDateString('es-ES') : '—'}</strong></span><span>Fecha de operación<strong>{selected.operationDate ? new Date(selected.operationDate).toLocaleDateString('es-ES') : '—'}</strong></span><span>Moneda<strong>{selected.currencyCode}</strong></span><span>Territorio<strong>{selected.fiscalTerritory}</strong></span><span>Tipo de documento<strong>{selected.documentType === 'RECTIFYING_INVOICE' ? 'Rectificativa' : 'Factura de venta'}</strong></span></div>
+        <div className="detail-grid"><span>Base imponible<strong>{selected.subtotal.toFixed(2)} {selected.currencyCode}</strong></span><span>Descuentos<strong>{selected.discountTotal.toFixed(2)} {selected.currencyCode}</strong></span><span>Impuestos<strong>{selected.taxTotal.toFixed(2)} {selected.currencyCode}</strong></span><span>Total<strong>{selected.total.toFixed(2)} {selected.currencyCode}</strong></span></div>
+        <div className="invoice-lines"><h3>Líneas de la factura</h3><div className="fiscal-table-wrap"><table className="fiscal-table"><thead><tr><th>Concepto</th><th>Cantidad</th><th>Precio unitario</th><th>IVA</th><th className="numeric">Importe</th></tr></thead><tbody>{selected.items.map((item) => <tr key={item.id}><td><strong>{item.description}</strong>{item.sku && <small>{item.sku}</small>}</td><td>{item.quantity}</td><td>{item.unitPrice.toFixed(2)} €</td><td>{item.taxRate.toFixed(2)} %</td><td className="numeric"><strong>{item.total.toFixed(2)} €</strong></td></tr>)}</tbody></table></div></div>
         {selected.status === 'ISSUED' && <div className="fiscal-action-box"><h3>Crear rectificativa</h3><p className="field-help">La factura original no se modifica. Indica la serie fiscal y el motivo.</p><div className="form-grid"><label className="field"><span>Serie de rectificativa</span><select value={seriesId} onChange={(event) => setSeriesId(event.target.value)}><option value="">Selecciona una serie</option>{series.filter((item) => item.active).map((item) => <option key={item.id} value={item.id}>{item.code}</option>)}</select></label><label className="field"><span>Tipo</span><select value={rectificationMode} onChange={(event) => setRectificationMode(event.target.value as 'DIFFERENCE' | 'PARTIAL')}><option value="DIFFERENCE">Diferencia total</option><option value="PARTIAL">Parcial por líneas</option></select></label><label className="field form-field-wide"><span>Motivo</span><input value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Motivo obligatorio" /></label>{rectificationMode === 'PARTIAL' && <div className="line-editor form-field-wide">{selected.items.map((item) => <label className="inline-form" key={item.id}><span>{item.description} · máximo {item.quantity}</span><input type="number" min="0" max={item.quantity} value={rectificationQuantities[item.id] ?? 0} onChange={(event) => setRectificationQuantities((current) => ({ ...current, [item.id]: Number(event.target.value) }))} /></label>)}</div>}<button className="button form-field-wide" type="button" disabled={submitting || !seriesId.trim() || !reason.trim()} onClick={() => void submitRectification()}>{submitting ? 'Creando...' : 'Crear rectificativa'}</button></div></div>}
       </aside>}
     </section>

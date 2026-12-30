@@ -13,6 +13,12 @@ export class ApiError extends Error {
   }
 }
 
+function publishApiError(error: ApiError) {
+  window.dispatchEvent(new CustomEvent<{ status: number; message: string }>('majillo:api-error', {
+    detail: { status: error.status, message: error.message },
+  }))
+}
+
 export async function refreshAccessToken(): Promise<void> {
   if (!refreshPromise) {
     refreshPromise = import('./auth')
@@ -54,7 +60,18 @@ async function request<T>(path: string, init: RequestInit, retried = false): Pro
     }
   }
 
-  if (!response.ok) throw new ApiError(response.status)
+  if (!response.ok) {
+    let message = `La API ha respondido con el estado ${response.status}.`
+    try {
+      const payload = await response.json() as { message?: string; detail?: string }
+      message = payload.message ?? payload.detail ?? message
+    } catch {
+      // Algunas respuestas de error no contienen JSON.
+    }
+    const error = new ApiError(response.status, message)
+    publishApiError(error)
+    throw error
+  }
   if (response.status === 204) return undefined as T
 
   return response.json() as Promise<T>
@@ -115,7 +132,11 @@ export async function uploadFile<T>(
     await refreshAccessToken()
     return uploadFile(path, file, fields, true)
   }
-  if (!response.ok) throw new ApiError(response.status)
+  if (!response.ok) {
+    const error = new ApiError(response.status)
+    publishApiError(error)
+    throw error
+  }
   return response.json() as Promise<T>
 }
 

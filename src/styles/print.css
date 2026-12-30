@@ -21,7 +21,7 @@
   .admin-header,
   .public-header,
   .public-footer,
-  .admin-main > .page-section > :not(.purchase-detail-panel) {
+  .admin-main > .page-section > :not(.purchase-detail-panel):not(.fiscal-detail) {
     display: none !important;
   }
 
@@ -40,6 +40,16 @@
     width: 100%;
   }
 
+  .fiscal-detail {
+    display: block !important;
+    border: 0;
+    box-shadow: none;
+    color: #111;
+    margin: 0;
+    max-width: none;
+    width: 100%;
+  }
+
   .purchase-detail-panel .quick-actions,
   .purchase-add-line,
   .purchase-receipt-editor,
@@ -48,7 +58,9 @@
   }
 
   .purchase-detail-panel,
-  .purchase-detail-panel * {
+  .purchase-detail-panel *,
+  .fiscal-detail,
+  .fiscal-detail * {
     visibility: visible;
   }
 

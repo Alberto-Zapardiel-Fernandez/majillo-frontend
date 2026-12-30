@@ -20,8 +20,21 @@ export function FeedbackModal() {
     const handleFeedback = (event: Event) => {
       setFeedback((event as CustomEvent<FeedbackState>).detail)
     }
+    const handleApiError = (event: Event) => {
+      const detail = (event as CustomEvent<{ status: number; message: string }>).detail
+      window.setTimeout(() => {
+        setFeedback({
+          kind: 'error',
+          message: `Error ${detail.status}: ${detail.message}`,
+        })
+      }, 0)
+    }
     window.addEventListener(feedbackEvent, handleFeedback)
-    return () => window.removeEventListener(feedbackEvent, handleFeedback)
+    window.addEventListener('majillo:api-error', handleApiError)
+    return () => {
+      window.removeEventListener(feedbackEvent, handleFeedback)
+      window.removeEventListener('majillo:api-error', handleApiError)
+    }
   }, [])
 
   if (!feedback) return null

@@ -21,9 +21,16 @@ export type Invoice = {
   documentType: string
   issuedAt?: string
   operationDate?: string
+  currencyCode: string
+  issuerLegalName?: string
+  issuerTaxIdentifier?: string
+  issuerAddress?: string
   recipientName?: string
   recipientCompanyName?: string
   recipientTaxIdentifier?: string
+  recipientAddress?: string
+  subtotal: number
+  discountTotal: number
   total: number
   taxTotal: number
   fiscalTerritory: string
