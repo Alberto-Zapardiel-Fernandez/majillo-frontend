@@ -173,7 +173,7 @@
 }
 
 details[open] > .panel-summary::before {
-  content: "Ã¢Ë†â€™";
+  content: "-";
 }
 
 .field-help {

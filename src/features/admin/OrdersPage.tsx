@@ -13,6 +13,7 @@ import {
   listWarehouses,
 } from '../../lib/api/operations'
 import type { Client, Order, ProductVariant, Warehouse } from '../../lib/api/operations'
+import { showFeedback } from '../../components/feedback/FeedbackModal'
 
 export function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([])
@@ -26,6 +27,7 @@ export function OrdersPage() {
   const [quantity, setQuantity] = useState(1)
   const [unitPrice, setUnitPrice] = useState(0)
   const [error, setError] = useState<string | null>(null)
+  const [savingLine, setSavingLine] = useState(false)
 
   async function load() {
     try {
@@ -66,10 +68,15 @@ export function OrdersPage() {
   async function addLine(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     try {
+      setSavingLine(true)
       await addOrderItem(selectedOrder, { variantId, quantity, unitPrice })
       await load()
+      showFeedback('success', 'Línea añadida al pedido.')
     } catch {
       setError('No hemos podido añadir la línea al pedido.')
+      showFeedback('error', 'No hemos podido añadir la línea al pedido.')
+    } finally {
+      setSavingLine(false)
     }
   }
 
@@ -106,7 +113,7 @@ export function OrdersPage() {
             <div className="field"><label htmlFor="order-variant">Variante</label><select id="order-variant" required value={variantId} onChange={(event) => setVariantId(event.target.value)}><option value="">Selecciona variante</option>{variants.map((variant) => <option key={variant.id} value={variant.id}>{variant.product?.name ?? 'Producto'} · {variant.sku}</option>)}</select></div>
             <div className="field"><label htmlFor="order-quantity">Cantidad</label><input id="order-quantity" type="number" min="1" required value={quantity} onChange={(event) => setQuantity(Number(event.target.value))} /></div>
             <div className="field"><label htmlFor="order-price">Precio unitario</label><input id="order-price" type="number" min="0" step="0.01" required value={unitPrice} onChange={(event) => setUnitPrice(Number(event.target.value))} /></div>
-            <button className="button secondary" type="submit" disabled={!variantId}>Añadir línea</button>
+            <button className="button secondary" type="submit" disabled={savingLine || !variantId}>{savingLine ? 'Añadiendo...' : 'Añadir línea'}</button>
           </form>}
         </section>
         <section className="dashboard-panel">
