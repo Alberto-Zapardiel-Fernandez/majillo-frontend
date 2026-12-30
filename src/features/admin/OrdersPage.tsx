@@ -30,7 +30,7 @@ export function OrdersPage() {
   const [warehouseId, setWarehouseId] = useState('')
   const [variantId, setVariantId] = useState('')
   const [quantity, setQuantity] = useState(1)
-  const [unitPrice, setUnitPrice] = useState(0)
+  const [unitPrice, setUnitPrice] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [savingLine, setSavingLine] = useState(false)
   const [selectedOrderItems, setSelectedOrderItems] = useState<OrderItem[]>([])
@@ -110,9 +110,14 @@ export function OrdersPage() {
 
   async function addLine(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const parsedPrice = Number(unitPrice.replace(',', '.'))
+    if (!unitPrice.trim() || Number.isNaN(parsedPrice) || parsedPrice < 0) {
+      showFeedback('error', 'Introduce un precio unitario válido.')
+      return
+    }
     try {
       setSavingLine(true)
-      await addOrderItem(selectedOrder, { variantId, quantity, unitPrice })
+      await addOrderItem(selectedOrder, { variantId, quantity, unitPrice: parsedPrice })
       await load()
       setSelectedOrderItems(await listOrderItems(selectedOrder))
       showFeedback('success', 'Línea añadida al pedido.')
@@ -177,7 +182,7 @@ export function OrdersPage() {
             <div className="field"><label htmlFor="order-product">Producto</label><select id="order-product" required value={productId} onChange={(event) => setProductId(event.target.value)}><option value="">Selecciona producto</option>{productsWithVariants.map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}</select></div>
             <div className="field"><label htmlFor="order-variant">Variante disponible</label><select id="order-variant" required value={variantId} onChange={(event) => setVariantId(event.target.value)}><option value="">Selecciona variante</option>{availableVariants.map((variant) => <option key={variant.id} value={variant.id}>{variant.sku} · {variantStock[variant.id]} ud. disponibles</option>)}</select></div>
             <div className="field"><label htmlFor="order-quantity">Cantidad</label><input id="order-quantity" type="number" min="1" required value={quantity} onChange={(event) => setQuantity(Number(event.target.value))} /></div>
-            <div className="field"><label htmlFor="order-price">Precio unitario</label><input id="order-price" type="number" min="0" step="0.01" required value={unitPrice} onChange={(event) => setUnitPrice(Number(event.target.value))} /></div>
+            <div className="field"><label htmlFor="order-price">Precio unitario (€)</label><input id="order-price" type="text" inputMode="decimal" required placeholder="Ej. 24,90" value={unitPrice} onChange={(event) => setUnitPrice(event.target.value)} /></div>
             <button className="button secondary" type="submit" disabled={savingLine || !variantId}>{savingLine ? 'Añadiendo...' : 'Añadir línea'}</button>
           </form>}
         </section>
