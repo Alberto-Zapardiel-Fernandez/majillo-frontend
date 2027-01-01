@@ -243,6 +243,12 @@ details[open] > .panel-summary::before {
   color: var(--cyan) !important;
 }
 
+.status-draft {
+  background: color-mix(in srgb, var(--cyan) 12%, var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--cyan) 45%, var(--line)) !important;
+  color: var(--cyan) !important;
+}
+
 .status-cancelled {
   color: var(--danger) !important;
 }
@@ -262,6 +268,19 @@ details[open] > .panel-summary::before {
 .activity-row .quick-actions .button {
   font-size: 0.78rem;
   padding: 8px 12px;
+}
+
+.activity-order-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.activity-order-actions .button {
+  font-size: 0.74rem;
+  padding: 6px 10px;
 }
 
 .panel-divider {

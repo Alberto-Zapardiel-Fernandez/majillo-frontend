@@ -82,9 +82,52 @@ export function BillingPage() {
     return text.includes(query.trim().toLowerCase()) && (status === 'ALL' || invoice.status === status)
   }), [invoices, query, status])
   const documentLabel = filtered.length === 1 ? 'documento' : 'documentos'
+  const rectifiedQuantities = useMemo(() => {
+    const totals: Record<string, number> = {}
+    if (!selected) return totals
+    invoices
+      .filter((invoice) => invoice.rectifiedInvoiceId === selected.id)
+      .forEach((invoice) => invoice.items.forEach((item) => {
+        totals[item.sku ? `${item.sku}:${item.description}` : item.description] =
+          (totals[item.sku ? `${item.sku}:${item.description}` : item.description] ?? 0) + item.quantity
+      }))
+    return totals
+  }, [invoices, selected])
+  const pendingPartialLines = useMemo(() => {
+    if (!selected) return 0
+    return selected.items.reduce((total, item) => {
+      const key = item.sku ? `${item.sku}:${item.description}` : item.description
+      return total + Math.max(0, item.quantity - (rectifiedQuantities[key] ?? 0))
+    }, 0)
+  }, [rectifiedQuantities, selected])
+  const selectedPartialQuantity = useMemo(() => (
+    Object.values(rectificationQuantities).reduce((total, quantity) => total + Math.max(0, quantity), 0)
+  ), [rectificationQuantities])
+  const taxBreakdown = useMemo(() => {
+    if (!selected) return []
+    const breakdown = new Map<number, { base: number; tax: number }>()
+    selected.items.forEach((item) => {
+      const current = breakdown.get(item.taxRate) ?? { base: 0, tax: 0 }
+      current.base += item.taxableBase
+      current.tax += item.taxAmount
+      breakdown.set(item.taxRate, current)
+    })
+    return [...breakdown.entries()].sort(([rateA], [rateB]) => rateA - rateB)
+  }, [selected])
 
   async function submitRectification() {
     if (!selected || !seriesId.trim() || !reason.trim()) return
+    if (rectificationMode === 'PARTIAL' && selected.items.every((item) => {
+      const key = item.sku ? `${item.sku}:${item.description}` : item.description
+      return (rectifiedQuantities[key] ?? 0) >= item.quantity
+    })) {
+      showFeedback('error', 'Esta factura ya está rectificada por completo. No quedan cantidades pendientes.')
+      return
+    }
+    if (rectificationMode === 'PARTIAL' && selectedPartialQuantity === 0) {
+      showFeedback('error', 'Selecciona al menos una cantidad pendiente para crear la rectificativa parcial.')
+      return
+    }
     try {
       setSubmitting(true)
       await rectifyInvoice(selected.id, seriesId.trim(), {
@@ -100,8 +143,17 @@ export function BillingPage() {
       setSeriesId('')
       await load()
       showFeedback('success', 'Factura rectificativa creada correctamente.')
-    } catch {
-      showFeedback('error', 'No se ha podido crear la factura rectificativa.')
+    } catch (error) {
+      if (error instanceof ApiError) {
+        showFeedback(
+          'error',
+          error.status === 401
+            ? 'La sesión no ha sido autorizada para crear la rectificativa. Vuelve a iniciar sesión y repite la operación.'
+            : `No se ha podido crear la factura rectificativa (HTTP ${error.status}). ${error.message}`,
+        )
+      } else {
+        showFeedback('error', 'No se ha podido crear la factura rectificativa. Revisa el backend.')
+      }
     } finally {
       setSubmitting(false)
     }
@@ -139,7 +191,7 @@ export function BillingPage() {
         {loading ? <p className="muted">Cargando facturas...</p> : filtered.length ? (
           <div className="fiscal-table-wrap"><table className="fiscal-table"><thead><tr><th>Factura</th><th>Cliente</th><th>Fecha</th><th>Estado</th><th className="numeric">Total</th></tr></thead><tbody>
             {filtered.map((invoice) => <tr key={invoice.id} className={selected?.id === invoice.id ? 'is-selected' : ''} onClick={() => setSelected(invoice)}>
-              <td><strong>#{invoice.number}</strong><small>{invoice.documentType === 'RECTIFYING_INVOICE' ? 'Rectificativa' : 'Factura de venta'}</small></td>
+              <td><strong>{invoice.seriesCode ? `${invoice.seriesCode}-${invoice.number}` : `#${invoice.number}`}</strong><small>{invoice.documentType === 'RECTIFYING_INVOICE' ? 'Rectificativa' : 'Factura de venta'}</small></td>
               <td>{invoice.recipientCompanyName || invoice.recipientName || 'Sin destinatario'}</td>
               <td>{invoice.issuedAt ? new Date(invoice.issuedAt).toLocaleDateString('es-ES') : '—'}</td>
               <td><span className={`status-pill status-${invoice.status.toLowerCase()}`}>{invoiceStatus[invoice.status]}</span></td>
@@ -149,7 +201,7 @@ export function BillingPage() {
         ) : <p className="empty-state">No hay facturas que coincidan con los filtros.</p>}
       </section>
       {selected && <aside className="dashboard-panel fiscal-detail">
-        <div className="panel-heading"><div><span className="eyebrow">Detalle</span><h2>Factura #{selected.number}</h2></div><span className="invoice-detail-actions"><button className="button secondary print-button" type="button" onClick={() => window.print()}>Guardar PDF</button><button className="icon-button" type="button" aria-label="Cerrar detalle" onClick={() => setSelected(null)}>×</button></span></div>
+        <div className="panel-heading"><div><span className="eyebrow">Detalle</span><h2>Factura {selected.seriesCode ? `${selected.seriesCode}-${selected.number}` : `#${selected.number}`}</h2></div><span className="invoice-detail-actions"><button className="button secondary print-button" type="button" onClick={() => window.print()}>Guardar PDF</button><button className="icon-button" type="button" aria-label="Cerrar detalle" onClick={() => setSelected(null)}>×</button></span></div>
         <div className="invoice-document-header">
           {company?.logoPath && <img className="invoice-logo" src={company.logoPath} alt={`Logo de ${company.tradeName}`} />}
           <div className="invoice-parties">
@@ -157,10 +209,11 @@ export function BillingPage() {
             <div><span className="eyebrow">Destinatario</span><strong>{selected.recipientCompanyName || selected.recipientName || 'Sin destinatario'}</strong><span>{selected.recipientName && selected.recipientCompanyName ? selected.recipientName : ''}</span><span>NIF/CIF: {selected.recipientTaxIdentifier || '—'}</span><span>{selected.recipientAddress || 'Dirección no informada'}</span></div>
           </div>
         </div>
-        <div className="invoice-header-grid"><span>Número<strong>#{selected.number}</strong></span><span>Estado<strong>{invoiceStatus[selected.status]}</strong></span><span>Fecha de emisión<strong>{selected.issuedAt ? new Date(selected.issuedAt).toLocaleDateString('es-ES') : '—'}</strong></span><span>Fecha de operación<strong>{selected.operationDate ? new Date(selected.operationDate).toLocaleDateString('es-ES') : '—'}</strong></span><span>Moneda<strong>{selected.currencyCode}</strong></span><span>Territorio<strong>{selected.fiscalTerritory}</strong></span><span>Tipo de documento<strong>{selected.documentType === 'RECTIFYING_INVOICE' ? 'Rectificativa' : 'Factura de venta'}</strong></span></div>
+        <div className="invoice-header-grid"><span>Número<strong>{selected.seriesCode ? `${selected.seriesCode}-${selected.number}` : `#${selected.number}`}</strong></span><span>Estado<strong>{invoiceStatus[selected.status]}</strong></span><span>Fecha de emisión<strong>{selected.issuedAt ? new Date(selected.issuedAt).toLocaleDateString('es-ES') : '—'}</strong></span><span>Fecha de operación<strong>{selected.operationDate ? new Date(selected.operationDate).toLocaleDateString('es-ES') : '—'}</strong></span><span>Moneda<strong>{selected.currencyCode}</strong></span><span>Territorio<strong>{selected.fiscalTerritory}</strong></span><span>Tipo de documento<strong>{selected.documentType === 'RECTIFYING_INVOICE' ? 'Rectificativa' : 'Factura de venta'}</strong></span></div>
         <div className="detail-grid"><span>Base imponible<strong>{selected.subtotal.toFixed(2)} {selected.currencyCode}</strong></span><span>Descuentos<strong>{selected.discountTotal.toFixed(2)} {selected.currencyCode}</strong></span><span>Impuestos<strong>{selected.taxTotal.toFixed(2)} {selected.currencyCode}</strong></span><span>Total<strong>{selected.total.toFixed(2)} {selected.currencyCode}</strong></span></div>
+        <div className="tax-breakdown"><h3>Desglose fiscal</h3><div className="fiscal-table-wrap"><table className="fiscal-table"><thead><tr><th>Tipo</th><th className="numeric">Base imponible</th><th className="numeric">Cuota IVA</th></tr></thead><tbody>{taxBreakdown.map(([rate, values]) => <tr key={rate}><td>IVA {rate.toFixed(2)} %</td><td className="numeric">{values.base.toFixed(2)} {selected.currencyCode}</td><td className="numeric">{values.tax.toFixed(2)} {selected.currencyCode}</td></tr>)}</tbody></table></div></div>
         <div className="invoice-lines"><h3>Líneas de la factura</h3><div className="fiscal-table-wrap"><table className="fiscal-table"><thead><tr><th>Concepto</th><th>Cantidad</th><th>Precio unitario</th><th>IVA</th><th className="numeric">Importe</th></tr></thead><tbody>{selected.items.map((item) => <tr key={item.id}><td><strong>{item.description}</strong>{item.sku && <small>{item.sku}</small>}</td><td>{item.quantity}</td><td>{item.unitPrice.toFixed(2)} €</td><td>{item.taxRate.toFixed(2)} %</td><td className="numeric"><strong>{item.total.toFixed(2)} €</strong></td></tr>)}</tbody></table></div></div>
-        {selected.status === 'ISSUED' && <div className="fiscal-action-box"><h3>Crear rectificativa</h3><p className="field-help">La factura original no se modifica. Indica la serie fiscal y el motivo.</p><div className="form-grid"><label className="field"><span>Serie de rectificativa</span><select value={seriesId} onChange={(event) => setSeriesId(event.target.value)}><option value="">Selecciona una serie</option>{series.filter((item) => item.active).map((item) => <option key={item.id} value={item.id}>{item.code}</option>)}</select></label><label className="field"><span>Tipo</span><select value={rectificationMode} onChange={(event) => setRectificationMode(event.target.value as 'DIFFERENCE' | 'PARTIAL')}><option value="DIFFERENCE">Diferencia total</option><option value="PARTIAL">Parcial por líneas</option></select></label><label className="field form-field-wide"><span>Motivo</span><input value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Motivo obligatorio" /></label>{rectificationMode === 'PARTIAL' && <div className="line-editor form-field-wide">{selected.items.map((item) => <label className="inline-form" key={item.id}><span>{item.description} · máximo {item.quantity}</span><input type="number" min="0" max={item.quantity} value={rectificationQuantities[item.id] ?? 0} onChange={(event) => setRectificationQuantities((current) => ({ ...current, [item.id]: Number(event.target.value) }))} /></label>)}</div>}<button className="button form-field-wide" type="button" disabled={submitting || !seriesId.trim() || !reason.trim()} onClick={() => void submitRectification()}>{submitting ? 'Creando...' : 'Crear rectificativa'}</button></div></div>}
+        {selected.status === 'ISSUED' && <div className="fiscal-action-box"><h3>Crear rectificativa</h3><p className="field-help">La factura original no se modifica. Indica la serie fiscal y el motivo.</p><div className="form-grid"><label className="field"><span>Serie de rectificativa</span><select value={seriesId} onChange={(event) => setSeriesId(event.target.value)}><option value="">Selecciona una serie</option>{series.filter((item) => item.active).map((item) => <option key={item.id} value={item.id}>{item.code}</option>)}</select></label><label className="field"><span>Tipo</span><select value={rectificationMode} onChange={(event) => setRectificationMode(event.target.value as 'DIFFERENCE' | 'PARTIAL')}><option value="DIFFERENCE">Diferencia total</option><option value="PARTIAL">Parcial por líneas</option></select></label><label className="field form-field-wide"><span>Motivo</span><input value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Motivo obligatorio" /></label>{rectificationMode === 'PARTIAL' && <div className="line-editor form-field-wide"><p className="field-help">{pendingPartialLines === 0 ? 'No quedan cantidades pendientes en esta factura.' : 'Selecciona las cantidades que quieres rectificar.'}</p>{selected.items.map((item) => { const key = item.sku ? `${item.sku}:${item.description}` : item.description; const pending = Math.max(0, item.quantity - (rectifiedQuantities[key] ?? 0)); return <label className="inline-form" key={item.id}><span>{item.description} · pendiente {pending}</span><input type="number" min="0" max={pending} value={Math.min(rectificationQuantities[item.id] ?? 0, pending)} disabled={pending === 0} onChange={(event) => setRectificationQuantities((current) => ({ ...current, [item.id]: Number(event.target.value) }))} /></label> })}</div>}<button className="button form-field-wide" type="button" disabled={submitting || !seriesId.trim() || !reason.trim() || (rectificationMode === 'PARTIAL' && (pendingPartialLines === 0 || selectedPartialQuantity === 0))} onClick={() => void submitRectification()}>{submitting ? 'Creando...' : 'Crear rectificativa'}</button></div></div>}
       </aside>}
     </section>
   )

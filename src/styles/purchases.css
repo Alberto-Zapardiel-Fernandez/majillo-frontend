@@ -98,6 +98,22 @@
   color: var(--muted);
 }
 
+.order-tax-preview {
+  display: grid;
+  gap: .35rem;
+  margin-bottom: 1rem;
+  padding: .8rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: .75rem;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: .85rem;
+}
+
+.order-tax-preview span:last-child {
+  color: var(--text);
+}
+
 .purchase-list {
   display: grid;
   gap: 8px;

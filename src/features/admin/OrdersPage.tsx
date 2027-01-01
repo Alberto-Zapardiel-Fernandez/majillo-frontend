@@ -6,6 +6,7 @@ import {
   cancelOrder,
   confirmOrder,
   createOrder,
+  deleteOrder,
   deleteOrderItem,
   dispatchOrder,
   getStock,
@@ -35,6 +36,7 @@ export function OrdersPage() {
   const [savingLine, setSavingLine] = useState(false)
   const [selectedOrderItems, setSelectedOrderItems] = useState<OrderItem[]>([])
   const [pendingRemoval, setPendingRemoval] = useState<OrderItem | null>(null)
+  const [pendingOrderRemoval, setPendingOrderRemoval] = useState<Order | null>(null)
 
   async function load() {
     try {
@@ -156,6 +158,10 @@ export function OrdersPage() {
   }
 
   const selected = orders.find((order) => order.id === selectedOrder)
+  const selectedVariant = variants.find((variant) => variant.id === variantId)
+  const previewPrice = Number(unitPrice.replace(',', '.'))
+  const previewBase = Number.isFinite(previewPrice) ? previewPrice * quantity : 0
+  const previewTax = previewBase * (selectedVariant?.taxRate ?? 21) / 100
 
   async function removeLine(item: OrderItem) {
     if (!selected || selected.status !== 'DRAFT') return
@@ -173,6 +179,24 @@ export function OrdersPage() {
       showFeedback('error', 'No se ha podido eliminar la línea del pedido.')
     } finally {
       setPendingRemoval(null)
+    }
+
+  }
+
+  async function confirmRemoveOrder() {
+    if (!pendingOrderRemoval) return
+    try {
+      await deleteOrder(pendingOrderRemoval.id)
+      if (selectedOrder === pendingOrderRemoval.id) {
+        setSelectedOrder('')
+        setSelectedOrderItems([])
+      }
+      await load()
+      showFeedback('success', 'Pedido DRAFT eliminado.')
+    } catch {
+      showFeedback('error', 'No se ha podido eliminar el pedido. Solo se pueden eliminar pedidos DRAFT.')
+    } finally {
+      setPendingOrderRemoval(null)
     }
   }
 
@@ -196,17 +220,19 @@ export function OrdersPage() {
             <div className="field"><label htmlFor="order-product">Producto</label><select id="order-product" required value={productId} onChange={(event) => setProductId(event.target.value)}><option value="">Selecciona producto</option>{productsWithVariants.map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}</select></div>
             <div className="field"><label htmlFor="order-variant">Variante disponible</label><select id="order-variant" required value={variantId} onChange={(event) => setVariantId(event.target.value)}><option value="">Selecciona variante</option>{availableVariants.map((variant) => <option key={variant.id} value={variant.id}>{variant.sku} · {variantStock[variant.id]} ud. disponibles</option>)}</select></div>
             <div className="field"><label htmlFor="order-quantity">Cantidad</label><input id="order-quantity" type="number" min="1" required value={quantity} onChange={(event) => setQuantity(Number(event.target.value))} /></div>
-            <div className="field"><label htmlFor="order-price">Precio unitario (€)</label><input id="order-price" type="text" inputMode="decimal" required pattern="\d+(,\d{1,2})?" placeholder="Ej. 24,90" value={unitPrice} onChange={(event) => handleUnitPriceChange(event.target.value)} /></div>
+            <div className="field"><label htmlFor="order-price">Precio unitario sin IVA (€)</label><input id="order-price" type="text" inputMode="decimal" required pattern="\d+(,\d{1,2})?" placeholder="Ej. 24,90" value={unitPrice} onChange={(event) => handleUnitPriceChange(event.target.value)} /><small className="field-help">El sistema añadirá el IVA configurado para la variante.</small></div>
+            <div className="order-tax-preview" aria-live="polite"><span>Base imponible: <strong>{previewBase.toFixed(2)} €</strong></span><span>IVA {selectedVariant?.taxRate ?? 21}%: <strong>{previewTax.toFixed(2)} €</strong></span><span>Total con IVA: <strong>{(previewBase + previewTax).toFixed(2)} €</strong></span></div>
             <button className="button secondary" type="submit" disabled={savingLine || !variantId}>{savingLine ? 'Añadiendo...' : 'Añadir línea'}</button>
           </form>}
         </section>
         <section className="dashboard-panel">
           <div className="panel-heading"><div><span className="eyebrow">Histórico</span><h2>{orders.length} pedidos</h2></div></div>
-          {orders.length ? <div className="activity-list">{orders.map((order) => <div className="activity-row" key={order.id}><div><strong>{order.client?.name ?? 'Sin cliente'} · #{order.id.slice(0, 8)}</strong><span>{order.warehouse?.name} · {order.status}</span></div><div className="quick-actions"><button className="button secondary" type="button" onClick={() => setSelectedOrder(order.id)}>Gestionar</button>{order.status === 'DRAFT' && <button className="button" type="button" onClick={() => { setSelectedOrder(order.id); void changeStatus('confirm') }}>Confirmar</button>}{order.status === 'CONFIRMED' && <button className="button" type="button" onClick={() => { setSelectedOrder(order.id); void changeStatus('dispatch') }}>Despachar</button>}{order.status === 'CONFIRMED' && <button className="button secondary" type="button" onClick={() => { setSelectedOrder(order.id); void changeStatus('cancel') }}>Cancelar</button>}</div></div>)}</div> : <p className="muted">Todavía no hay pedidos.</p>}
+          {orders.length ? <div className="activity-list">          {orders.map((order) => <div className="activity-row" key={order.id}><div><strong>{order.client?.name ?? 'Sin cliente'} · #{order.id.slice(0, 8)}</strong><span>{order.warehouse?.name} · {order.status}</span></div><div className="quick-actions"><button className="button secondary" type="button" onClick={() => setSelectedOrder(order.id)}>Gestionar</button>{order.status === 'DRAFT' && <><button className="button" type="button" onClick={() => { setSelectedOrder(order.id); void changeStatus('confirm') }}>Confirmar</button><button className="button danger-button" type="button" onClick={() => setPendingOrderRemoval(order)}>Eliminar</button></>}{order.status === 'CONFIRMED' && <button className="button" type="button" onClick={() => { setSelectedOrder(order.id); void changeStatus('dispatch') }}>Despachar</button>}{order.status === 'CONFIRMED' && <button className="button secondary" type="button" onClick={() => { setSelectedOrder(order.id); void changeStatus('cancel') }}>Cancelar</button>}</div></div>)}</div> : <p className="muted">Todavía no hay pedidos.</p>}
           {selected && <div className="order-detail-panel"><div className="panel-heading"><div><span className="eyebrow">Pedido seleccionado</span><h3>Detalle de líneas</h3></div><span className="status-pill">{selected.status}</span></div>{selectedOrderItems.length ? selectedOrderItems.map((item) => <div className="activity-row" key={item.id}><span><strong>{item.variant?.product?.name ?? 'Producto'}</strong><small>{item.variant?.sku ?? 'Sin SKU'} · {item.quantity} ud.</small></span><span className="quick-actions"><strong>{(item.unitPrice * item.quantity).toFixed(2)} €</strong>{selected.status === 'DRAFT' && <button className="icon-button danger" type="button" aria-label="Quitar línea del pedido" title="Quitar línea" onClick={() => void removeLine(item)}>×</button>}</span></div>) : <p className="muted">Todavía no hay líneas en este pedido.</p>}</div>}
         </section>
       </div>
       {pendingRemoval && <div className="feedback-backdrop" role="presentation"><section className="feedback-modal feedback-info" role="dialog" aria-modal="true" aria-labelledby="remove-line-title"><span className="eyebrow">Confirmar acción</span><h2 id="remove-line-title">¿Quieres quitar esta línea del pedido?</h2><p className="muted">{pendingRemoval.variant?.product?.name ?? 'Producto'} · {pendingRemoval.quantity} ud.</p><div className="quick-actions"><button className="button secondary" type="button" onClick={() => setPendingRemoval(null)}>Cancelar</button><button className="button" type="button" onClick={() => void confirmRemoveLine()}>Quitar línea</button></div></section></div>}
+      {pendingOrderRemoval && <div className="feedback-backdrop" role="presentation"><section className="feedback-modal feedback-info" role="dialog" aria-modal="true" aria-labelledby="remove-order-title"><span className="eyebrow">Confirmar acción</span><h2 id="remove-order-title">¿Eliminar este pedido?</h2><p className="muted">Se eliminará el pedido DRAFT y sus líneas. Esta acción no se puede deshacer.</p><div className="quick-actions"><button className="button secondary" type="button" onClick={() => setPendingOrderRemoval(null)}>Cancelar</button><button className="button danger-button" type="button" onClick={() => void confirmRemoveOrder()}>Eliminar pedido</button></div></section></div>}
     </section>
   )
 }

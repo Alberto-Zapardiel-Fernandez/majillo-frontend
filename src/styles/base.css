@@ -199,10 +199,29 @@ a {
   transform: translateY(-1px);
 }
 
+.button:disabled,
+.button:disabled:hover {
+  background: var(--line);
+  box-shadow: none;
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: .7;
+  transform: none;
+}
+
 .button.secondary {
   background: transparent;
   border: 1px solid var(--line);
   color: var(--ink);
+}
+
+.button.danger-button {
+  background: color-mix(in srgb, var(--danger) 22%, var(--surface));
+  color: var(--danger);
+}
+
+.button.danger-button:hover {
+  background: color-mix(in srgb, var(--danger) 32%, var(--surface));
 }
 
 .button:focus-visible,

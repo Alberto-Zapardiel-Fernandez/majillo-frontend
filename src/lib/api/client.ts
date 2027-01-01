@@ -55,8 +55,12 @@ async function request<T>(path: string, init: RequestInit, retried = false): Pro
     try {
       await refreshAccessToken()
       return request<T>(path, init, true)
-    } catch {
-      throw new ApiError(401, 'La sesión administrativa ha caducado. Inicia sesión de nuevo.')
+    } catch (refreshError) {
+      const error = refreshError instanceof ApiError
+        ? new ApiError(401, 'La sesión administrativa ha caducado y no se ha podido renovar. Vuelve a iniciar sesión.')
+        : new ApiError(401, 'La sesión administrativa ha caducado y no se ha podido renovar. Vuelve a iniciar sesión.')
+      publishApiError(error)
+      throw error
     }
   }
 

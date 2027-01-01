@@ -17,6 +17,7 @@ export type InvoiceItem = {
 export type Invoice = {
   id: string
   number: number
+  seriesCode?: string
   status: 'DRAFT' | 'ISSUED' | 'CANCELLED'
   documentType: string
   issuedAt?: string
@@ -35,6 +36,7 @@ export type Invoice = {
   taxTotal: number
   fiscalTerritory: string
   rectifiedInvoice?: { id: string; number: number }
+  rectifiedInvoiceId?: string
   rectificationReason?: string
   items: InvoiceItem[]
 }

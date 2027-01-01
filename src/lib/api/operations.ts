@@ -258,6 +258,10 @@ export function listOrders() {
   return get<Order[]>('/orders')
 }
 
+export function deleteOrder(orderId: string) {
+  return del(`/orders/${orderId}`)
+}
+
 export function createOrder(input: { clientId?: string; warehouseId: string }) {
   return post<Order>('/orders', input)
 }
