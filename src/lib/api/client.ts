@@ -30,6 +30,17 @@ export async function refreshAccessToken(): Promise<void> {
   return refreshPromise
 }
 
+async function createApiError(response: Response): Promise<ApiError> {
+  let message = `La API ha respondido con el estado ${response.status}.`
+  try {
+    const payload = await response.json() as { message?: string; detail?: string; error?: string }
+    message = payload.message ?? payload.detail ?? payload.error ?? message
+  } catch {
+    // Algunas respuestas de error no contienen JSON.
+  }
+  return new ApiError(response.status, message)
+}
+
 async function request<T>(path: string, init: RequestInit, retried = false): Promise<T> {
   let token = getAccessToken()
   if (!retried && !path.startsWith('/auth/') && isAccessTokenExpiringSoon(token)) {
@@ -163,7 +174,11 @@ export async function downloadFile(
     await refreshAccessToken()
     return downloadFile(path, filename, true)
   }
-  if (!response.ok) throw new ApiError(response.status)
+  if (!response.ok) {
+    const error = await createApiError(response)
+    publishApiError(error)
+    throw error
+  }
   const blob = await response.blob()
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
