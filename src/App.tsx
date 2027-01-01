@@ -21,6 +21,7 @@ import { SupplierInvoicesPage } from './features/admin/SupplierInvoicesPage'
 import { ReturnsPage } from './features/admin/ReturnsPage'
 import { FiscalSettingsPage } from './features/admin/FiscalSettingsPage'
 import { ExpensesPage } from './features/admin/ExpensesPage'
+import { AccountingPage } from './features/admin/AccountingPage'
 import './App.css'
 
 function App() {
@@ -48,6 +49,7 @@ function App() {
           <Route path="returns" element={<ReturnsPage />} />
           <Route path="fiscal-settings" element={<FiscalSettingsPage />} />
           <Route path="expenses" element={<ExpensesPage />} />
+          <Route path="accounting" element={<AccountingPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

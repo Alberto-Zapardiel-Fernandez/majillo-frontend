@@ -120,6 +120,7 @@ export function AdminLayout() {
               <Link to="/admin/supplier-invoices">Facturas de proveedores</Link>
               <Link to="/admin/fiscal-settings">Configuración fiscal</Link>
               <Link to="/admin/expenses">Gastos operativos</Link>
+              <Link to="/admin/accounting">Costes y cierres</Link>
             </div>
           </div>
           <div className={`admin-nav-group ${openGroup === 'master-data' ? 'is-open' : ''}`} onMouseEnter={() => setOpenGroup('master-data')} onMouseLeave={() => setOpenGroup(null)}>
