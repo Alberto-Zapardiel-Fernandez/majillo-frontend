@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { issueInvoice, listInvoiceSeries, listInvoices, rectifyInvoice } from '../../lib/api/fiscal'
+import { downloadInvoicePdf, issueInvoice, listInvoiceSeries, listInvoices, rectifyInvoice } from '../../lib/api/fiscal'
 import type { Invoice, InvoiceSeries } from '../../lib/api/fiscal'
 import { listOrders } from '../../lib/api/operations'
 import type { Order } from '../../lib/api/operations'
@@ -201,7 +201,7 @@ export function BillingPage() {
         ) : <p className="empty-state">No hay facturas que coincidan con los filtros.</p>}
       </section>
       {selected && <aside className="dashboard-panel fiscal-detail">
-        <div className="panel-heading"><div><span className="eyebrow">Detalle</span><h2>Factura {selected.seriesCode ? `${selected.seriesCode}-${selected.number}` : `#${selected.number}`}</h2></div><span className="invoice-detail-actions"><button className="button secondary print-button" type="button" onClick={() => window.print()}>Guardar PDF</button><button className="icon-button" type="button" aria-label="Cerrar detalle" onClick={() => setSelected(null)}>×</button></span></div>
+        <div className="panel-heading"><div><span className="eyebrow">Detalle</span><h2>Factura {selected.seriesCode ? `${selected.seriesCode}-${selected.number}` : `#${selected.number}`}</h2></div><span className="invoice-detail-actions"><button className="button secondary print-button" type="button" disabled={selected.status !== 'ISSUED'} onClick={() => void downloadInvoicePdf(selected.id, `${selected.seriesCode || 'factura'}-${selected.number}.pdf`)}>Descargar PDF fiscal</button><button className="icon-button" type="button" aria-label="Cerrar detalle" onClick={() => setSelected(null)}>×</button></span></div>
         <div className="invoice-document-header">
           {company?.logoPath && <img className="invoice-logo" src={company.logoPath} alt={`Logo de ${company.tradeName}`} />}
           <div className="invoice-parties">

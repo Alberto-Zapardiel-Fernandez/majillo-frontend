@@ -1,4 +1,4 @@
-import { get, post, uploadFile } from './client'
+import { downloadFile, get, post, uploadFile } from './client'
 
 export type InvoiceItem = {
   id: string
@@ -130,6 +130,10 @@ export type TaxRate = {
 
 export function listInvoices() {
   return get<Invoice[]>('/invoices')
+}
+
+export function downloadInvoicePdf(invoiceId: string, filename: string) {
+  return downloadFile(`/invoices/${invoiceId}/pdf`, filename)
 }
 
 export function issueInvoice(seriesId: string, orderId: string) {
